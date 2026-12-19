@@ -1,0 +1,47 @@
+# Lossy-context surprisal on naturalistic and controlled data
+
+Does a single forgetting rate λ fit reading times on both naturalistic text (Natural Stories) and controlled sentences (StructuralCost)? We compute lossy-context surprisal with GPT-2 and compare how well each λ fits the reading times on verbs in the two datasets.
+
+## Quick start
+
+Requires [pixi](https://pixi.sh).
+
+```bash
+git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
+cd Lossy-context-surprisal
+pixi run exercise1   # -> reports/exercise1.html
+pixi run exercise2   # -> reports/exercise2.html
+```
+
+The data are downloaded on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
+
+## Tasks
+
+| Command | What it does |
+| --- | --- |
+| `pixi run get-data` | Download the datasets into `data/` (run automatically by the other tasks) |
+| `pixi run exercise1` | Natural Stories: predictors, areas of interest, `ns_verbs.csv` |
+| `pixi run exercise2` | StructuralCost: predictions, `sc_verbs.csv` |
+| `pixi run compute` | Recompute all GPT-2 surprisals into `results/` (GPU if available, otherwise CPU) |
+
+## Recomputing without a GPU
+
+Open [`colab.ipynb` in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `scr/lossy_compute.py` and downloads `results/` as a zip.
+
+## Layout
+
+```
+scr/            get_data.py, predictors.py, lossy_compute.py
+exercise1.ipynb Natural Stories
+exercise2.ipynb StructuralCost
+colab.ipynb     recompute the surprisals on Colab
+results/        GPT-2 surprisals (committed)
+data/           downloaded datasets (not committed)
+reports/        HTML exports of the notebooks (not committed)
+docs/           project notes
+```
+
+## Data
+
+- **Natural Stories** (Futrell et al., 2021): [languageMIT/naturalstories](https://github.com/languageMIT/naturalstories) at commit `4700daa`: `processed_RTs.tsv` and the UD parse `stories-aligned.conllx`.
+- **StructuralCost** (Nusbaumer et al., 2026): [NAKALA, DOI 10.34847/nkl.7c467lyv](https://nakala.fr/10.34847/nkl.7c467lyv), CC BY-NC 4.0.
