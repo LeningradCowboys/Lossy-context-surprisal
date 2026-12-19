@@ -92,12 +92,22 @@ Working record of what was checked, what was decided and why, and what is still 
 - **Colab**: `colab.ipynb` (to write), opened from a link in the README, for users without compute. Cells: clone the repo and `pip install wordfreq`; optionally mount Drive as output directory (commented out); run `scr/lossy_compute.py`; zip and download `results/`.
   - The Google Colab CLI (2026) was considered and not used: it does not support Windows, uploads only the script itself, and its GPU access depends on the account's entitlement.
 - **CPU timing** (local machine, no CUDA): 0.90 s per word on the first 50 words of story 1 (1 full + 80 lossy forward passes per word), ~1 GB process memory. Extrapolated: NS ≥ 2.6 h (later words have longer full-surprisal contexts), SC ~13 min. NS is therefore computed on Colab.
+- **Results** (computed on a Colab GPU with `colab.ipynb`): `results/ns/story1.csv` … `story10.csv` (10,256 words; (story, zone, word) identical to the RT table) and `results/sc_surprisal.csv` (900 rows: main verb and previous word of 450 sentences). No missing values.
+  - Reproducibility: the first 5 words of story 1 recomputed on the local CPU with the same seed differ from the Colab values by at most 0.00013 bits (floating-point differences between devices; same memory samples).
+  - Smallest NS surprisal: 0.0003 bits (*least*, story 10, zone 641).
+  - First look (Exercise 1c):
+
+    | | full | λ=1 | λ=2 | λ=4 | λ=8 |
+    | --- | ---: | ---: | ---: | ---: | ---: |
+    | NS mean (bits) | 5.51 | 14.76 | 12.17 | 10.31 | 8.93 |
+    | NS share of words with lossy > full | | 99.4% | 97.9% | 95.6% | 92.7% |
+    | SC mean (bits; main verb and previous word) | 15.08 | 20.58 | 18.19 | 16.94 | 16.34 |
 - **Environment check**: torch 2.15.0, transformers 5.27.1, lme4 2.0.6 load; the notebook kernel used by `pixi run exercise1` is the pixi Python 3.12.
 
 ## 4. Open items
 
 - [x] Write `scr/lossy_compute.py`; time one story on CPU to decide between local and Colab.
-- [ ] Run the computation on Colab and commit `results/`.
+- [x] Run the computation on Colab and commit `results/`.
 - [ ] Check the parse–RT alignment, especially story 3 after zone 230.
 - [x] Create the GitHub repository; add the Colab link to the README.
 - [ ] Make the repository public (or give access), so that Colab and the teacher can clone it.
