@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 import get_data
+from features import ns_words, sc_words
 from predictors import full_surprisal, lossy_surprisal
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,17 +36,10 @@ def write(df, dest):
     tmp.replace(dest)
 
 
-def ns_words():
-    """One row per word of Natural Stories: story, zone, word, in reading order."""
-    rt = pd.read_csv(get_data.DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
-    words = rt.drop_duplicates().rename(columns={"item": "story"}).sort_values(["story", "zone"])
-    assert not words.duplicated(["story", "zone"]).any(), "a zone with two different words"
-    return words
-
-
 def compute_ns(out, stories):
     out.mkdir(parents=True, exist_ok=True)
-    for story, w in ns_words().groupby("story"):
+    rt = pd.read_csv(get_data.DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
+    for story, w in ns_words(rt).groupby("story"):
         if stories and story not in stories:
             continue
         dest = out / f"story{story}.csv"
@@ -55,21 +49,10 @@ def compute_ns(out, stories):
         start = time.perf_counter()
         rng = np.random.default_rng(story)
         seq = w["word"].tolist()
-        rows = [surprisals(seq[:i], seq[i], rng) for i in range(len(seq))]
-        write(w.assign(**dict(zip(COLUMNS, np.array(rows).T))), dest)
+        w = w.copy()
+        w[COLUMNS] = [surprisals(seq[:i], word, rng) for i, word in enumerate(seq)]
+        write(w, dest)
         print(f"done  ns/{dest.name}: {len(seq)} words, {time.perf_counter() - start:.0f} s")
-
-
-def sc_words():
-    """One row per word of the 450 StructuralCost sentences: sentence, position, word, root_i."""
-    cols = ["sentID_in_dataset", "wordID", "word", "root_i"]
-    words = pd.concat(
-        pd.read_csv(get_data.DATA / f"StructuralCost_{split}.csv", usecols=cols)
-        for split in ("critical", "control")
-    ).drop_duplicates()
-    words = words.rename(columns={"sentID_in_dataset": "sentence", "wordID": "position"})
-    assert not words.duplicated(["sentence", "position"]).any(), "a position with two different words"
-    return words.sort_values(["sentence", "position"])
 
 
 def compute_sc(out):
@@ -79,8 +62,11 @@ def compute_sc(out):
         return
     out.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
+    cols = ["sentID_in_dataset", "wordID", "word", "root_i"]
+    sc = pd.concat(pd.read_csv(get_data.DATA / f"StructuralCost_{split}.csv", usecols=cols)
+                   for split in ("critical", "control"))
     rows = []
-    for sentence, w in sc_words().groupby("sentence"):
+    for sentence, w in sc_words(sc).groupby("sentence"):
         assert w["position"].tolist() == list(range(len(w))), f"sentence {sentence} has gaps"
         root = w["root_i"].iloc[0]
         seq = w["word"].tolist()

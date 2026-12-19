@@ -5,8 +5,8 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 [tasks]
-get-data = "python scr/get_data.py"
-compute = "python scr/lossy_compute.py"
+get-data = "python src/get_data.py"
+compute = "python src/lossy_compute.py"
 exercise1 = { cmd = "jupyter nbconvert --to html --execute exercise1.ipynb --output-dir reports", depends-on = ["get-data"] }
 exercise2 = { cmd = "jupyter nbconvert --to html --execute exercise2.ipynb --output-dir reports", depends-on = ["get-data"] }
 

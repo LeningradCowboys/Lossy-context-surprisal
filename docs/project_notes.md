@@ -85,11 +85,14 @@ Working record of what was checked, what was decided and why, and what is still 
 
 - **pixi** (`pixi.toml`, `pixi.lock`; win-64, linux-64, osx-arm64): Python 3.12, numpy, pandas, pytorch, transformers, wordfreq, matplotlib, jupyter, nbconvert, r-base, r-lme4.
 - **Tasks**: `get-data`; `compute`; `exercise1`, `exercise2` (execute the notebook, write `reports/exerciseN.html`). Every task runs `get-data` first.
-- **`scr/get_data.py`**: downloads the four data files into `data/`, skipping files already present. Natural Stories is pinned to a commit, because the repo has changed its data files over time (story 3 zone fix).
-- **`scr/predictors.py`**: functions from the brief's appendix; `sample_memory` and `lossy_surprisal` take the random generator as an argument instead of using a module-level one.
-- **`scr/lossy_compute.py`** (to write): all GPT-2 computations, written to `results/`. A script rather than a notebook: it is a batch job, runs unchanged locally and on Colab, and diffs cleanly.
+- **`src/get_data.py`**: downloads the four data files into `data/`, skipping files already present. Natural Stories is pinned to a commit, because the repo has changed its data files over time (story 3 zone fix).
+- **`src/features.py`**: `ns_words` / `sc_words` (one row per word, the join keys of `results/`), `word_features` (item, freq, length) and `add_prev`. Used by `lossy_compute.py` and the exercise notebooks, so each rule has one implementation.
+  - Punctuation is stripped at both ends only; inner apostrophes and hyphens are kept (`'Don't` → `Don't`, `boar's`, `long-bearded`). Both datasets use ASCII punctuation only.
+  - Words unknown to `wordfreq` keep freq = 0: 7 NS words (`Bizarden`, `Correthers,`, `Couleren,`, `Pflock,`, `Violetten`, `electroencephalograms,`, `l'Ecluse`) and 1 SC word (`skimms`, a typo in the stimuli).
+- **`src/predictors.py`**: functions from the brief's appendix; `sample_memory` and `lossy_surprisal` take the random generator as an argument instead of using a module-level one.
+- **`src/lossy_compute.py`**: all GPT-2 computations, written to `results/`. A script rather than a notebook: it is a batch job, runs unchanged locally and on Colab, and diffs cleanly.
 - **`results/` is committed**, so the exercise notebooks run right after cloning without a GPU. `data/` and `reports/` are not committed.
-- **Colab**: `colab.ipynb` (to write), opened from a link in the README, for users without compute. Cells: clone the repo and `pip install wordfreq`; optionally mount Drive as output directory (commented out); run `scr/lossy_compute.py`; zip and download `results/`.
+- **Colab**: `colab.ipynb`, opened from a link in the README, for users without compute. Cells: clone the repo and `pip install wordfreq`; optionally mount Drive as output directory (commented out); run `src/lossy_compute.py`; zip and download `results/`.
   - The Google Colab CLI (2026) was considered and not used: it does not support Windows, uploads only the script itself, and its GPU access depends on the account's entitlement.
 - **CPU timing** (local machine, no CUDA): 0.90 s per word on the first 50 words of story 1 (1 full + 80 lossy forward passes per word), ~1 GB process memory. Extrapolated: NS ≥ 2.6 h (later words have longer full-surprisal contexts), SC ~13 min. NS is therefore computed on Colab.
 - **Results** (computed on a Colab GPU with `colab.ipynb`): `results/ns/story1.csv` … `story10.csv` (10,256 words; (story, zone, word) identical to the RT table) and `results/sc_surprisal.csv` (900 rows: main verb and previous word of 450 sentences). No missing values.
@@ -106,14 +109,14 @@ Working record of what was checked, what was decided and why, and what is still 
 
 ## 4. Open items
 
-- [x] Write `scr/lossy_compute.py`; time one story on CPU to decide between local and Colab.
+- [x] Write `src/lossy_compute.py`; time one story on CPU to decide between local and Colab.
 - [x] Run the computation on Colab and commit `results/`.
 - [ ] Check the parse–RT alignment, especially story 3 after zone 230.
 - [x] Create the GitHub repository; add the Colab link to the README.
 - [ ] Make the repository public (or give access), so that Colab and the teacher can clone it.
 - [ ] Decide whether to commit the course brief (`2.5-lossy_context_project.md`).
 - [ ] Condition labels: `×` or ASCII (`2xSRC`) in the R factor.
-- [ ] Directory name `scr/` (or `src/`).
+- [x] Directory renamed to `src/`.
 - [ ] Part 2 (Exercises 3–4) not planned yet.
 
 ## 5. To state in the report
