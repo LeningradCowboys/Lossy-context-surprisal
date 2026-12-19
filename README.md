@@ -9,8 +9,8 @@ Requires [pixi](https://pixi.sh).
 ```bash
 git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
 cd Lossy-context-surprisal
-pixi run exercise1   # -> reports/exercise1.html
-pixi run exercise2   # -> reports/exercise2.html
+pixi run exercise1   # runs the notebook, opens reports/exercise1.html in the browser
+pixi run exercise2   # same for reports/exercise2.html
 ```
 
 The data are downloaded on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
@@ -31,7 +31,7 @@ Open [`colab.ipynb` in Colab](https://colab.research.google.com/github/Leningrad
 ## Layout
 
 ```
-src/            get_data.py, features.py, predictors.py, lossy_compute.py
+src/            get_data.py, features.py, predictors.py, lossy_compute.py, report.py
 exercise1.ipynb Natural Stories
 exercise2.ipynb StructuralCost
 colab.ipynb     recompute the surprisals on Colab
