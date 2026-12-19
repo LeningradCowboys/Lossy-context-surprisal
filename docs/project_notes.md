@@ -18,7 +18,8 @@ Working record of what was checked, what was decided and why, and what is still 
   - The middle number is the RT zone: `1.10` = `England,`, `1.127` = `boar's`, `1.55` = `long-bearded`.
   - Suffixes `.1`, `.2` mark pieces of one zone (`England` + `,`; `boar` + `'s`); `.word` marks hyphenated words kept whole.
   - LEMMA is empty (`_`) throughout.
-  - **To check**: the repo removed an empty token at story 3, zone 231 and shifted the later zones in the RT files (README updates 2020/2021). Whether the parse follows the same numbering must be checked after the join.
+  - **Alignment (checked in Exercise 1d)**: the tokens of each zone, concatenated, equal the RT word for all 10,256 zones once the parse's quotes (`` `` `` `''`) and brackets (`-LRB-` `-RRB-`) are written as in the RT file. The one difference is a spelling correction (*peaked* in the RT file, *peeked* in the parse). Story 3 follows the renumbered zones.
+  - **Areas of interest**: 928 verbs with a subject to their left; 7 with two subjects (nearest used); 1 with subject and verb in the same zone (*it's*, story 10), excluded → 927 sites; 501 at distance 0, 100 at distance ≥ 4, maximum 20.
 - **Contractions** occur (`it's` ×4, `I'm` ×5, `he's`, `let's`, `didn't`, `wasn't`, …); most `'s` are possessives (`Tourette's`, `boar's`).
 
 ### StructuralCost
@@ -92,6 +93,7 @@ Working record of what was checked, what was decided and why, and what is still 
 - **`src/predictors.py`**: functions from the brief's appendix; `sample_memory` and `lossy_surprisal` take the random generator as an argument instead of using a module-level one.
 - **`src/lossy_compute.py`**: all GPT-2 computations, written to `results/`. A script rather than a notebook: it is a batch job, runs unchanged locally and on Colab, and diffs cleanly.
 - **`results/` is committed**, so the exercise notebooks run right after cloning without a GPU. `data/` and `reports/` are not committed.
+- **`results/ns_verbs.csv`** (25.5 MB, written by Exercise 1e) is committed too, so the R script of Part 2 runs without Python: 77,302 rows, 927 verbs, predictors z-scored, `distance` in words.
 - **Colab**: `colab.ipynb`, opened from a link in the README, for users without compute. Cells: clone the repo and `pip install wordfreq`; optionally mount Drive as output directory (commented out); run `src/lossy_compute.py`; zip and download `results/`.
   - The Google Colab CLI (2026) was considered and not used: it does not support Windows, uploads only the script itself, and its GPU access depends on the account's entitlement.
 - **CPU timing** (local machine, no CUDA): 0.90 s per word on the first 50 words of story 1 (1 full + 80 lossy forward passes per word), ~1 GB process memory. Extrapolated: NS ≥ 2.6 h (later words have longer full-surprisal contexts), SC ~13 min. NS is therefore computed on Colab.
@@ -111,7 +113,7 @@ Working record of what was checked, what was decided and why, and what is still 
 
 - [x] Write `src/lossy_compute.py`; time one story on CPU to decide between local and Colab.
 - [x] Run the computation on Colab and commit `results/`.
-- [ ] Check the parse–RT alignment, especially story 3 after zone 230.
+- [x] Check the parse–RT alignment, especially story 3 after zone 230.
 - [x] Create the GitHub repository; add the Colab link to the README.
 - [ ] Make the repository public (or give access), so that Colab and the teacher can clone it.
 - [ ] Decide whether to commit the course brief (`2.5-lossy_context_project.md`).
