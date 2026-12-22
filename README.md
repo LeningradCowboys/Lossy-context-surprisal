@@ -11,7 +11,10 @@ git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
 cd Lossy-context-surprisal
 pixi run exercise1   # runs the notebook, opens reports/exercise1.html in the browser
 pixi run exercise2   # same for reports/exercise2.html
+pixi run lab         # opens Jupyter Lab to run the notebooks cell by cell
 ```
+
+To run the notebooks cell by cell, open them with `pixi run lab`, so that they run in the project environment.
 
 The data are downloaded on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
 
@@ -22,6 +25,7 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 | `pixi run get-data` | Download the datasets into `data/` (run automatically by the other tasks) |
 | `pixi run exercise1` | Natural Stories: predictors, areas of interest, `ns_verbs.csv` |
 | `pixi run exercise2` | StructuralCost: predictions, `sc_verbs.csv` |
+| `pixi run lab` | Open Jupyter Lab in the project environment to run the notebooks cell by cell |
 | `pixi run compute` | Recompute all GPT-2 surprisals into `results/` (GPU if available, otherwise CPU) |
 
 ## Recomputing without a GPU
