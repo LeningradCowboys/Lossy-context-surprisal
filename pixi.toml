@@ -10,6 +10,7 @@ compute = "python src/lossy_compute.py"
 exercise1 = { cmd = "python src/report.py exercise1", depends-on = ["get-data"] }
 exercise2 = { cmd = "python src/report.py exercise2", depends-on = ["get-data"] }
 exercise3 = "python src/report.py exercise3"
+exercise4 = "python src/report.py exercise4"
 lab = { cmd = "jupyter lab", depends-on = ["get-data"] }
 
 [dependencies]

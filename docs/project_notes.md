@@ -72,6 +72,8 @@ Working record of what was checked, what was decided and why, and what is still 
 | z-score | freq, length, surprisals and all `_prev` columns, on the verbs table of each dataset separately; distance stays in words | Linear rescaling of fixed-effect predictors leaves the ML log-likelihood unchanged, so ΔlogLik does not depend on it; distance in words keeps its coefficient readable (Exercise 4c). |
 | Conditions | 9 levels: Baseline, PP, SRC, ORC, 2×SRC, 2×ORC, PP0, PP4, PP9; reference Baseline | PP0 comes from different item sets with their own subject–verb pairs, so it is not merged with Baseline. |
 | SC surprisal targets | the main verb and the word before it | The `_prev` columns need the previous word's surprisal. |
+| Exercise 4(c) and (d): lossy predictor | `surp_lam8` ($\lambda_{\mathrm{nat}} = 8$, Exercise 3b) in place of `surp_lam2` in both | (c) asks for the replacement explicitly; (d) is "the same question" with the same placeholder, and using one predictor keeps the two comparable. |
+| R in the notebooks | `%%script Rscript -` cells running the brief's scripts in `results/` (`setwd("results")`); R code kept ASCII | No extra package (`rpy2` on conda-forge win-64 is built for R 4.4); Rscript reading from stdin fails on non-ASCII characters. Needs the pixi environment activated (`pixi run lab` / `pixi run exerciseN`). |
 | Lossy surprisal on NS | all words | Matches the brief; the cost is acceptable on a GPU. |
 | Random draws | one generator per story, `np.random.default_rng(story)`; fixed loop order within a story (zone, then λ); one CSV per finished story, finished stories skipped on restart | A story can be recomputed or resumed alone with identical draws. |
 
@@ -85,7 +87,7 @@ Working record of what was checked, what was decided and why, and what is still 
 ## 3. Code and infrastructure
 
 - **pixi** (`pixi.toml`, `pixi.lock`; win-64, linux-64, osx-arm64): Python 3.12, numpy, pandas, pytorch, transformers, wordfreq, matplotlib, jupyter, nbconvert, r-base, r-lme4.
-- **Tasks**: `get-data`; `compute`; `exercise1`, `exercise2` (execute the notebook, write `reports/exerciseN.html`). Every task runs `get-data` first.
+- **Tasks**: `get-data`; `compute`; `exercise1` … `exercise4` (execute the notebook, write `reports/exerciseN.html`); `lab`. `exercise1`, `exercise2` and `lab` run `get-data` first; `exercise3` and `exercise4` only read `results/`.
 - **`src/get_data.py`**: downloads the four data files into `data/`, skipping files already present. Natural Stories is pinned to a commit, because the repo has changed its data files over time (story 3 zone fix).
 - **`src/features.py`**: `ns_words` / `sc_words` (one row per word, the join keys of `results/`), `word_features` (item, freq, length) and `add_prev`. Used by `lossy_compute.py` and the exercise notebooks, so each rule has one implementation.
   - Punctuation is stripped at both ends only; inner apostrophes and hyphens are kept (`'Don't` → `Don't`, `boar's`, `long-bearded`). Both datasets use ASCII punctuation only.
@@ -117,9 +119,9 @@ Working record of what was checked, what was decided and why, and what is still 
 - [x] Create the GitHub repository; add the Colab link to the README.
 - [ ] Make the repository public (or give access), so that Colab and the teacher can clone it.
 - [ ] Decide whether to commit the course brief (`2.5-lossy_context_project.md`).
-- [ ] Condition labels: `×` or ASCII (`2xSRC`) in the R factor.
+- [x] Condition labels: `×` kept; R 4.5 reads `sc_verbs.csv` with all 9 levels.
 - [x] Directory renamed to `src/`.
-- [ ] Part 2 (Exercises 3–4) not planned yet.
+- [x] Part 2 (Exercises 3–4) in `exercise3.ipynb` and `exercise4.ipynb`.
 
 ## 5. To state in the report
 
