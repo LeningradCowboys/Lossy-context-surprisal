@@ -1,6 +1,9 @@
 # downloaded by `pixi run get-data`
 data/
 
+# local project notes
+docs/
+
 # Python / Jupyter
 __pycache__/
 *.pyc

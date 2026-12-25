@@ -55,7 +55,6 @@ colab.ipynb     recompute the surprisals on Colab
 results/        GPT-2 surprisals (committed)
 data/           downloaded datasets (not committed)
 html/           HTML exports of the executed notebooks (committed)
-docs/           project notes
 ```
 
 ## Data
