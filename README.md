@@ -32,8 +32,8 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 | `pixi run exercise4` | StructuralCost: mixed models in R, `sc_loglik.csv`, best λ, comparison with Natural Stories |
 | `pixi run exerciseA` | Optional exercise A: standard error of lossy surprisal, stratified sampling |
 | `pixi run lab` | Open Jupyter Lab in the project environment to run the notebooks cell by cell |
-| `pixi run compute` | Recompute all GPT-2 surprisals into `results/` (GPU if available, otherwise CPU) |
-| `pixi run compute-samples` | Recompute the memory samples of exercise A into `results/samples_ns.csv` (about 25 min on CPU) |
+| `pixi run compute` | Recompute all GPT-2 surprisals into `results/`, overwriting them (CPU in the pixi environment: several hours; for a GPU, use Colab below) |
+| `pixi run compute-samples` | Recompute the memory samples of exercise A into `results/samples_ns.csv`, overwriting it (about 25 min on CPU) |
 
 ## Recomputing without a GPU
 

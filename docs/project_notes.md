@@ -78,7 +78,7 @@ Working record of what was checked, what was decided and why, and what is still 
 | Exercise A(b): sentences | critical item set 1, PP (d = 5) and 2×ORC (d = 10), λ = 2 and 8, S = 200 per estimate | d counts positions from the subject to the verb, as in `sample_memory`. PP gives ρ(d) = 0.54 at λ = 8; 2×ORC at λ = 2 (ρ = 0.007) shows the cost of equal allocation. |
 | R in the notebooks | `%%script Rscript -` cells running the brief's scripts in `results/` (`setwd("results")`); R code kept ASCII | No extra package (`rpy2` on conda-forge win-64 is built for R 4.4); Rscript reading from stdin fails on non-ASCII characters. Needs the pixi environment activated (`pixi run lab` / `pixi run exerciseN`). |
 | Lossy surprisal on NS | all words | Matches the brief; the cost is acceptable on a GPU. |
-| Random draws | one generator per story, `np.random.default_rng(story)`; fixed loop order within a story (zone, then λ); one CSV per finished story, finished stories skipped on restart | A story can be recomputed or resumed alone with identical draws. |
+| Random draws | one generator per story, `np.random.default_rng(story)`; fixed loop order within a story (zone, then λ); one CSV per finished story; a run overwrites `results/`, and `--resume` skips the finished stories after an interruption | A story can be recomputed or resumed alone with identical draws. |
 
 **For interpreting Exercise 1(c)**: `surp_full` uses the last 200 words, lossy surprisal at most the last 20. As λ grows, lossy surprisal approaches the 20-word-context surprisal, not `surp_full`.
 
