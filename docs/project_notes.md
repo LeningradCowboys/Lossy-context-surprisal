@@ -90,7 +90,7 @@ Working record of what was checked, what was decided and why, and what is still 
 ## 3. Code and infrastructure
 
 - **pixi** (`pixi.toml`, `pixi.lock`; win-64, linux-64, osx-arm64): Python 3.12, numpy, pandas, pytorch, transformers, wordfreq, matplotlib, jupyter, nbconvert, r-base, r-lme4.
-- **Tasks**: `get-data`; `compute`; `exercise1` … `exercise4` (execute the notebook, write `reports/exerciseN.html`); `lab`. `exercise1`, `exercise2` and `lab` run `get-data` first; `exercise3` and `exercise4` only read `results/`.
+- **Tasks**: `get-data`; `compute`; `exercise1` … `exercise4` (execute the notebook, write `html/exerciseN.html`); `lab`. `exercise1`, `exercise2` and `lab` run `get-data` first; `exercise3` and `exercise4` only read `results/`.
 - **`src/get_data.py`**: downloads the four data files into `data/`, skipping files already present. Natural Stories is pinned to a commit, because the repo has changed its data files over time (story 3 zone fix).
 - **`src/features.py`**: `ns_words` / `sc_words` (one row per word, the join keys of `results/`), `word_features` (item, freq, length) and `add_prev`. Used by `lossy_compute.py` and the exercise notebooks, so each rule has one implementation.
   - Punctuation is stripped at both ends only; inner apostrophes and hyphens are kept (`'Don't` → `Don't`, `boar's`, `long-bearded`). Both datasets use ASCII punctuation only.
@@ -98,7 +98,7 @@ Working record of what was checked, what was decided and why, and what is still 
 - **`src/predictors.py`**: functions from the brief's appendix; `sample_memory` and `lossy_surprisal` take the random generator as an argument instead of using a module-level one.
 - **`src/samples_compute.py`** (Exercise A): 200 words × 2 λ × 260 samples on the local CPU in 1576 s (while another GPT-2 job was running); `results/samples_ns.csv`, 104,000 rows.
 - **`src/lossy_compute.py`**: all GPT-2 computations, written to `results/`. A script rather than a notebook: it is a batch job, runs unchanged locally and on Colab, and diffs cleanly.
-- **`results/` is committed**, so the exercise notebooks run right after cloning without a GPU. `data/` and `reports/` are not committed.
+- **`results/` is committed**, so the exercise notebooks run right after cloning without a GPU. `data/` is not committed. The HTML exports in `html/` are committed, so the results can be read without running anything.
 - **`results/ns_verbs.csv`** (25.5 MB, written by Exercise 1e) is committed too, so the R script of Part 2 runs without Python: 77,302 rows, 927 verbs, predictors z-scored, `distance` in words.
 - **Colab**: `colab.ipynb`, opened from a link in the README, for users without compute. Cells: clone the repo and `pip install wordfreq`; optionally mount Drive as output directory (commented out); run `src/lossy_compute.py`; zip and download `results/`.
   - The Google Colab CLI (2026) was considered and not used: it does not support Windows, uploads only the script itself, and its GPU access depends on the account's entitlement.

@@ -9,13 +9,16 @@ Requires [pixi](https://pixi.sh).
 ```bash
 git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
 cd Lossy-context-surprisal
-pixi run exercise1   # runs the notebook, opens reports/exercise1.html in the browser
-pixi run exercise2   # same for reports/exercise2.html
-pixi run exercise3   # same for reports/exercise3.html (fits the R models)
-pixi run exercise4   # same for reports/exercise4.html (fits the R models)
-pixi run exerciseA   # same for reports/exerciseA.html (optional exercise A)
+pixi run exercise1   # runs the notebook, opens html/exercise1.html in the browser
+pixi run exercise2   # same for html/exercise2.html
+pixi run exercise3   # same for html/exercise3.html (fits the R models)
+pixi run exercise4   # same for html/exercise4.html (fits the R models)
+pixi run exerciseA   # same for html/exerciseA.html (optional exercise A)
+# optional
 pixi run lab         # opens Jupyter Lab to run the notebooks cell by cell
 ```
+
+Each task opens the executed notebook as an HTML file in the browser and saves it in `html/`. The final report is in `report/`.
 
 To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
@@ -42,7 +45,7 @@ Open [colab.ipynb in Colab](https://colab.research.google.com/github/LeningradCo
 ## Layout
 
 ```
-src/            get_data.py, features.py, predictors.py, lossy_compute.py, samples_compute.py, report.py
+src/            get_data.py, features.py, predictors.py, lossy_compute.py, samples_compute.py, run_notebook.py
 exercise1.ipynb Natural Stories
 exercise2.ipynb StructuralCost
 exercise3.ipynb Natural Stories: model fits
@@ -51,7 +54,7 @@ exerciseA.ipynb Optional exercise A: how many samples?
 colab.ipynb     recompute the surprisals on Colab
 results/        GPT-2 surprisals (committed)
 data/           downloaded datasets (not committed)
-reports/        HTML exports of the notebooks (not committed)
+html/           HTML exports of the executed notebooks (committed)
 docs/           project notes
 ```
 
