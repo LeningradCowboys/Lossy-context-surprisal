@@ -11,3 +11,12 @@ __pycache__/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# LaTeX build files of the report (the log and synctex contain local paths)
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/*.blg

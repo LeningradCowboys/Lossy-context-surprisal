@@ -1,0 +1,33 @@
+\begin{thebibliography}{3}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Futrell et~al.(2020)Futrell, Gibson, and Levy]{futrell2020lossy}
+Richard Futrell, Edward Gibson, and Roger~P. Levy.
+\newblock Lossy-context surprisal: An information-theoretic model of memory
+  effects in sentence processing.
+\newblock \emph{Cognitive Science}, 44\penalty0 (3):\penalty0 e12814, 2020.
+\newblock \doi{10.1111/cogs.12814}.
+
+\bibitem[Futrell et~al.(2021)Futrell, Gibson, Tily, Blank, Vishnevetsky,
+  Piantadosi, and Fedorenko]{futrell2021natural}
+Richard Futrell, Edward Gibson, Harry~J. Tily, Idan Blank, Anastasia
+  Vishnevetsky, Steven~T. Piantadosi, and Evelina Fedorenko.
+\newblock The {Natural Stories} corpus: a reading-time corpus of {English}
+  texts containing rare syntactic constructions.
+\newblock \emph{Language Resources and Evaluation}, 55\penalty0 (1):\penalty0
+  63--77, 2021.
+\newblock \doi{10.1007/s10579-020-09503-7}.
+
+\bibitem[Nusbaumer et~al.(2026)Nusbaumer, {de-Dios-Flores}, Bel, Pallier,
+  Wisniewski, and Crabb{\'e}]{nusbaumer2026structuralcost}
+Nina Nusbaumer, Iria {de-Dios-Flores}, Corentin Bel, Christophe Pallier,
+  Guillaume Wisniewski, and Beno{\^\i}t Crabb{\'e}.
+\newblock {StructuralCost}: A controlled reading time dataset for modeling
+  human sentence processing difficulty, 2026.
+\newblock arXiv:2610.08208.
+
+\end{thebibliography}
