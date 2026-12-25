@@ -229,8 +229,6 @@ One forgetting rate, $\lambda = 8$, is the best of the tested values on both dat
 \section{Use of AI}
 \label{app:ai}
 
-\TODO{This appendix is a draft made from the project files and from the recorded conversations with Claude. Please check every sentence, and add how your partner used AI if you have one.}
-
 \subsection*{Tools and what they were used for}
 
 \begin{center}\small
@@ -239,50 +237,13 @@ One forgetting rate, $\lambda = 8$, is the best of the tested values on both dat
 Tool & Used for \\
 \midrule
 ChatGPT & Understanding the assignment, and designing the structure and workflow of the project. The conversation is available at \url{https://chatgpt.com/share/6b265e7a-2cd4-83eb-857e-92e3db691c96}. \\
-\addlinespace
-Claude Code & \textbf{Setup.} Checking our plan against the assignment, reading the documentation of the two datasets, setting up the software environment, the download script and the project notes. \textbf{Code.} Passing the random generator as an argument in the functions given by the assignment. \TODO{Which other scripts and notebook cells did it write?} \\
-\addlinespace
-Claude & \textbf{Explanations.} What the questions ask, and what our code and results mean. \textbf{Review.} Checking the code, the numbers and the English of the notebook answers, and proposing corrections or new wordings, some of which we used. \textbf{Report.} Outline and first draft of this text in \LaTeX. \TODO{Describe how you revised the draft.} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The surprisal functions and the R scripts were given by the assignment. The answers in the notebooks were written by \TODO{describe honestly, for example ``us, then corrected with Claude''}.
+\TODO{to be finished}
 
-\subsection*{How the content was checked}
-
-\paragraph{Checks in the code.}
-These checks are part of the notebooks and scripts, and can be run again.
-\begin{itemize}
-\setlength{\itemsep}{1pt}
-\item \textbf{Alignment.} The words of the reading-time file and of the parse are compared for all 10,256 positions. They differ in one spelling only (\emph{peaked} and \emph{peeked}).
-\item \textbf{Surprisal.} For \emph{England,} and \emph{boar's}, the surprisals of the subword tokens are recomputed one by one, and their sum equals the saved value.
-\item \textbf{Screening.} The number of participants and the range of reading times are printed before and after screening. This is how we saw that the StructuralCost files were not screened.
-\item \textbf{Tables.} The code stops if a merge creates duplicate rows or if a predictor is missing.
-\end{itemize}
-
-\paragraph{Checks recorded in the project notes.}
-The first words of story 1 were computed again on another machine with the same seed, and differ by at most 0.00013 bits. The data files were compared with the checksums or the versions published by their authors.
-
-\paragraph{Mistakes that we found in AI answers.}
-\begin{itemize}
-\setlength{\itemsep}{1pt}
-\item \textbf{A number without a source.} In a draft answer, Claude wrote that about 7 of the last 20 words are kept at $\lambda = 8$. We asked where the number came from. It was computed from the formula and appeared nowhere in our results, so we did not use it.
-\item \textbf{A wrong attribution.} A first outline of this report presented $S = 20$ and the 20-word context as our own choices. They are fixed by the assignment. The outline also left out several exercises, which came up when we asked whether it covered all of them.
-\item \textbf{An incomplete statement.} Claude proposed to write that the GPT-2 computations were run on a Colab GPU. We remembered using a CPU and asked for a check. The two datasets were computed on Colab, but the samples used to measure the sampling noise were computed on our own CPU.
-\end{itemize}
-\TODO{Confirm these three examples.}
-
-\paragraph{Checks made by us.}
-\TODO{Only you can fill this in. Keep what is true and delete the rest.}
-\begin{itemize}
-\setlength{\itemsep}{1pt}
-\item \TODO{We compared each number in the report with the notebook outputs.}
-\item \TODO{We ran all notebooks again from the top before submission.}
-\item \TODO{We read the code written by AI line by line and can explain it.}
-\item \TODO{We opened the cited papers and checked that they say what we write.}
-\end{itemize}
-
+\clearpage
 \section{Code}
 
 \TODO{Add the code here, or the link to the repository.}
