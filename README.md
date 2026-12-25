@@ -37,9 +37,7 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 
 ## Recomputing without a GPU
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb)
-
-Open `colab.ipynb` in Colab with the button above and run all cells. It runs the same `src/lossy_compute.py` and downloads `results/` as a zip.
+Open [colab.ipynb in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `src/lossy_compute.py` and downloads `results/` as a zip.
 
 ## Layout
 
