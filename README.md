@@ -17,7 +17,7 @@ pixi run exerciseA   # same for reports/exerciseA.html (optional exercise A)
 pixi run lab         # opens Jupyter Lab to run the notebooks cell by cell
 ```
 
-To run the notebooks cell by cell, open them with `pixi run lab`, so that they run in the project environment.
+To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
 The data are downloaded on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
 
@@ -37,7 +37,9 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 
 ## Recomputing without a GPU
 
-Open [`colab.ipynb` in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `src/lossy_compute.py` and downloads `results/` as a zip.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb)
+
+Open `colab.ipynb` in Colab with the button above and run all cells. It runs the same `src/lossy_compute.py` and downloads `results/` as a zip.
 
 ## Layout
 
