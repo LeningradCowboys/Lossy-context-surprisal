@@ -3,6 +3,7 @@ data/
 
 # local project notes
 docs/
+plan.md
 
 # Python / Jupyter
 __pycache__/
