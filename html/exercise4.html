@@ -7811,7 +7811,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -7841,7 +7841,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="o">%%</span><span class="k">script</span> Rscript -
@@ -7877,60 +7877,24 @@ write.csv(data.frame(model = names(ll), loglik = ll, n = nrow(d)),
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>Loading required package: Matrix
+<pre>Loading required package: Matrix
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Data: d
-Models:
-m0: logRT ~ freq + length + freq_prev + length_prev + (1 | subject) + (1 | item)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>m_dist: logRT ~ freq + length + freq_prev + length_prev + (1 | subject) + (1 | item) + distance
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>       npar   AIC   BIC logLik -2*log(L)  Chisq Df Pr(&gt;Chisq)    
-m0        8 38844 38913 -19414   </pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  38828                         
-m_dist    9 38645 38722 -19313     38627 201.07  1  &lt; 2.2e-16 ***</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>---
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   distance 
-0.008182812 
+<pre>Data: d
+Models:
+m0: logRT ~ freq + length + freq_prev + length_prev + (1 | subject) + (1 | item)
+m_dist: logRT ~ freq + length + freq_prev + length_prev + (1 | subject) + (1 | item) + distance
+       npar   AIC   BIC logLik -2*log(L)  Chisq Df Pr(&gt;Chisq)    
+m0        8 38844 38913 -19414     38828                         
+m_dist    9 38645 38722 -19313     38627 201.07  1  &lt; 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+   distance 
+0.008182812 
 </pre>
 </div>
 </div>
@@ -7963,7 +7927,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">LAMBDAS</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">]</span>
@@ -8004,7 +7968,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8106,7 +8070,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="o">%%</span><span class="k">script</span> Rscript -
@@ -8135,19 +8099,19 @@ fixef(m_dist_lam)["distance"]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>Loading required package: Matrix
+<pre>Loading required package: Matrix
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   distance 
-0.008182812 
-   distance 
-0.008235698 
-   distance 
-0.007177004 
+<pre>   distance 
+0.008182812 
+   distance 
+0.008235698 
+   distance 
+0.007177004 
 </pre>
 </div>
 </div>
@@ -8161,7 +8125,7 @@ fixef(m_dist_lam)["distance"]
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Adding full surprisal does not shrink the coefficient of distance, which grows slightly by 0.6% ((0.008236 − 0.008183) / 0.008183). Adding lossy surprisal with $\lambda_{\mathrm{nat}} = 8$ shrinks it by 12% ((0.008183 − 0.007177) / 0.008183).</p>
-<p>If lossy-context surprisal explained the locality effect, the coefficient of distance should shrink toward zero, because the slowdown at long distances would be carried by the higher lossy surprisal of the verb. It explains only a small part, as 88% (0.007177 / 0.008183) of the distance effect remains.</p>
+<p>If lossy-context surprisal explained the locality effect, the coefficient of distance should shrink toward zero, because the slowdown at long distances would be carried by the higher lossy surprisal of the verb. It shrinks only a little, as 88% (0.007177 / 0.008183) of it remains. So lossy surprisal does not capture most of the locality effect.</p>
 </div>
 </div>
 </div>
@@ -8181,7 +8145,7 @@ fixef(m_dist_lam)["distance"]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="o">%%</span><span class="k">script</span> Rscript -
@@ -8213,106 +8177,34 @@ round(cbind(m_cond = fixef(m_cond)[cond], m_cond_lam = fixef(m_cond_lam)[cond]),
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>Loading required package: Matrix
+<pre>Loading required package: Matrix
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   (Intercept)           freq         length      freq_prev    length_prev 
-    6.04926082    -0.01</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>356868     0.02489769    -0.02493232     0.01798821 
-condition2×ORC condition2×SRC   conditionORC</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    conditionPP   conditionPP0 
-    0.14760513     0.06692449     0.17414966     0.06812406     0.0</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>1540000 
-  conditionPP4   conditionPP9   conditionSRC 
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    0.07719445     0.08751474     0.08103437 
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   (Intercept)           freq         length      freq_prev    length_prev 
-   6.039329485   -0.007</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>544082    0.025012853   -0.012799231    0.017289100 
-condition2×ORC condition2×SRC   conditionORC</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    conditionPP   conditionPP0 
-   0.135811537    0.078625496    0.175871796    0.090296709    0.01</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>5955382 
-  conditionPP4   conditionPP9   conditionSRC      surp_lam8 surp_lam8_prev 
-   0.10182766</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2    0.115497532    0.093179587    0.007930667    0.020761172 
-               m_cond m_cond_lam
-co</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>ndition2×ORC  0.148      0.136
-condition2×SRC  0.067      0.079
-conditionORC    0.174      0.176</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
-conditionPP     0.068      0.090
-conditionPP0    0.015      0.016
-conditionPP4    0.077      0.1</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>02
-conditionPP9    0.088      0.115
-conditionSRC    0.081      0.093
+<pre>   (Intercept)           freq         length      freq_prev    length_prev 
+    6.04926082    -0.01356868     0.02489769    -0.02493232     0.01798821 
+condition2×ORC condition2×SRC   conditionORC    conditionPP   conditionPP0 
+    0.14760513     0.06692449     0.17414966     0.06812406     0.01540000 
+  conditionPP4   conditionPP9   conditionSRC 
+    0.07719445     0.08751474     0.08103437 
+   (Intercept)           freq         length      freq_prev    length_prev 
+   6.039329485   -0.007544082    0.025012853   -0.012799231    0.017289100 
+condition2×ORC condition2×SRC   conditionORC    conditionPP   conditionPP0 
+   0.135811537    0.078625496    0.175871796    0.090296709    0.015955382 
+  conditionPP4   conditionPP9   conditionSRC      surp_lam8 surp_lam8_prev 
+   0.101827662    0.115497532    0.093179587    0.007930667    0.020761172 
+               m_cond m_cond_lam
+condition2×ORC  0.148      0.136
+condition2×SRC  0.067      0.079
+conditionORC    0.174      0.176
+conditionPP     0.068      0.090
+conditionPP0    0.015      0.016
+conditionPP4    0.077      0.102
+conditionPP9    0.088      0.115
+conditionSRC    0.081      0.093
 </pre>
 </div>
 </div>
@@ -8345,7 +8237,7 @@ conditionSRC    0.081      0.093
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">ns_ll</span> <span class="o">=</span> <span class="n">read_loglik</span><span class="p">(</span><span class="s2">"ns_loglik.csv"</span><span class="p">)</span>
@@ -8371,7 +8263,7 @@ conditionSRC    0.081      0.093
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[6]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8440,14 +8332,14 @@ conditionSRC    0.081      0.093
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Within the tested values $\lambda_{\mathrm{sc}} = \lambda_{\mathrm{nat}} = 8$, but the two curves differ. On Natural Stories the fit improves steadily with λ, and full surprisal is the best predictor. On StructuralCost λ = 8 fits better than full surprisal, so StructuralCost asks for more forgetting.</p>
+<p>Within the tested values $\lambda_{\mathrm{sc}} = \lambda_{\mathrm{nat}} = 8$, but the two curves differ. On Natural Stories the fit improves steadily with λ, and full surprisal is the best predictor. On StructuralCost λ = 8 fits better than full surprisal, so StructuralCost asks for more forgetting. This comparison rests on one run, and on Natural Stories full surprisal sees more words than lossy surprisal. The two additional checks below test both points.</p>
 <p>Two reasons are consistent with the results.</p>
 <ul>
 <li>The amount of long dependencies. Exercise 1(d) showed that 80% of the StructuralCost sentences have a distance of 4 or more, against 10.8% of the Natural Stories verbs. Exercise 4(a) showed a significant distance effect on StructuralCost, with reading 0.8% slower per intervening word, while Exercise 3(a) found only 0.08% and no significant effect on Natural Stories. Forgetting changes the predicted difficulty mainly at long dependencies, so only StructuralCost gives it something to explain.</li>
 <li>The way lossy surprisal is computed. The StructuralCost sentences are 13–15 words long and read in isolation, so full and lossy surprisal both condition on the whole preceding sentence and differ only by forgetting. On Natural Stories full surprisal conditions on the last 200 words and lossy surprisal on at most 20, which may lower the fit of lossy surprisal at every λ.</li>
 </ul>
 <p>The stimuli may also play a role, since isolated sentences with the same structure repeated across items may lead to reading strategies that differ from story reading, but our analyses do not test this.</p>
-<p>The StructuralCost estimate should be read with caution. Lossy surprisal explains only 12% of the distance coefficient (4(c)) and accounts for only a fifth of the extra cost of ORC over PP (4(d)), so most of the slowdown is not captured by forgetting as modelled here. Structure also matters, since ORC (0.174) is much slower than PP (0.068) at the same distance.</p>
+<p>The StructuralCost estimate should be read with caution. Adding lossy surprisal reduces the distance coefficient by only 12% (4(c)) and the extra cost of ORC over PP by only a fifth (4(d)), so most of the slowdown is not captured by forgetting as modelled here. Structure also matters, since ORC (0.174) is much slower than PP (0.068) at the same distance.</p>
 </div>
 </div>
 </div>
@@ -8467,7 +8359,7 @@ conditionSRC    0.081      0.093
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="o">%%</span><span class="k">script</span> Rscript -
@@ -8513,7 +8405,7 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>Loading required package: Matrix
+<pre>Loading required package: Matrix
 </pre>
 </div>
 </div>
@@ -8524,17 +8416,18 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">checks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">RESULTS</span> <span class="o">/</span> <span class="s2">"checks_loglik.csv"</span><span class="p">)</span>
 <span class="n">checks</span><span class="p">[</span><span class="s2">"gain"</span><span class="p">]</span> <span class="o">=</span> <span class="n">checks</span><span class="o">.</span><span class="n">dloglik</span> <span class="o">*</span> <span class="mf">1e3</span>  <span class="c1"># ΔlogLik per observation (×10⁻³)</span>
 
 <span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Natural Stories"</span><span class="p">,</span> <span class="s2">"ns run"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"StructuralCost"</span><span class="p">,</span> <span class="s2">"sc run"</span><span class="p">)]:</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">ll</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Natural Stories"</span><span class="p">,</span> <span class="s2">"ns run"</span><span class="p">,</span> <span class="n">ns_ll</span><span class="p">),</span> <span class="p">(</span><span class="s2">"StructuralCost"</span><span class="p">,</span> <span class="s2">"sc run"</span><span class="p">,</span> <span class="n">sc_ll</span><span class="p">)]:</span>
     <span class="n">runs</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="n">checks</span><span class="p">[</span><span class="s2">"set"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)]</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"set"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"gain"</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"mean gain"</span><span class="p">]</span> <span class="o">=</span> <span class="n">runs</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
     <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"times best"</span><span class="p">]</span> <span class="o">=</span> <span class="n">runs</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">runs</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"better than full"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">runs</span> <span class="o">&gt;</span> <span class="n">ll</span><span class="o">.</span><span class="n">dloglik</span><span class="p">[</span><span class="s2">"full"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8546,7 +8439,7 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8570,18 +8463,22 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 <thead>
 <tr>
 <th></th>
-<th colspan="2" halign="left">Natural Stories</th>
-<th colspan="2" halign="left">StructuralCost</th>
+<th colspan="3" halign="left">Natural Stories</th>
+<th colspan="3" halign="left">StructuralCost</th>
 </tr>
 <tr>
 <th></th>
 <th>mean gain</th>
 <th>times best</th>
+<th>better than full</th>
 <th>mean gain</th>
 <th>times best</th>
+<th>better than full</th>
 </tr>
 <tr>
 <th>model</th>
+<th></th>
+<th></th>
 <th></th>
 <th></th>
 <th></th>
@@ -8593,29 +8490,37 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 <th>lam1</th>
 <td>0.301</td>
 <td>0</td>
+<td>0</td>
 <td>0.789</td>
+<td>0</td>
 <td>0</td>
 </tr>
 <tr>
 <th>lam2</th>
 <td>0.504</td>
 <td>1</td>
+<td>0</td>
 <td>1.135</td>
+<td>0</td>
 <td>0</td>
 </tr>
 <tr>
 <th>lam4</th>
 <td>0.587</td>
 <td>5</td>
+<td>0</td>
 <td>1.930</td>
 <td>0</td>
+<td>5</td>
 </tr>
 <tr>
 <th>lam8</th>
 <td>0.608</td>
 <td>4</td>
+<td>0</td>
 <td>2.317</td>
 <td>10</td>
+<td>9</td>
 </tr>
 </tbody>
 </table>
@@ -8631,8 +8536,8 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>On Natural Stories, the best λ does not stay the same when the memory samples change. λ = 4 fits best in 5 runs, λ = 8 in 4 runs and λ = 2 in 1 run. The mean gains of λ = 4 and λ = 8 are almost equal (0.587 and 0.608 × 10⁻³), so we cannot tell which of the two is better.</p>
-<p>On StructuralCost, λ = 8 fits best in all 10 runs. The new runs also explain the drop at λ = 2 in 4(b), where the gain was lower than at λ = 1 (0.69 against 1.18 × 10⁻³). On average over the 10 runs, λ = 2 is better than λ = 1 (1.135 against 0.789 × 10⁻³), so the drop was due to the random samples.</p>
+<p>On Natural Stories, the best λ does not stay the same when the memory samples change. λ = 4 fits best in 5 runs, λ = 8 in 4 runs and λ = 2 in 1 run. The mean gains of λ = 4 and λ = 8 are almost equal (0.587 and 0.608 × 10⁻³), so we cannot tell which of the two is better. Full surprisal fits better than every lossy predictor in all 10 runs.</p>
+<p>On StructuralCost, λ = 8 fits best in all 10 runs, and better than full surprisal in 9 of them. The new runs also explain the drop at λ = 2 in 4(b), where the gain was lower than at λ = 1 (0.69 against 1.18 × 10⁻³). On average over the 10 runs, λ = 2 is better than λ = 1 (1.135 against 0.789 × 10⁻³), so the drop was due to the random samples.</p>
 <p>So $\lambda_{\mathrm{sc}} = 8$ is reliable, while $\lambda_{\mathrm{nat}}$ could be 4 or 8.</p>
 </div>
 </div>
@@ -8654,7 +8559,7 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">window</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="n">checks</span><span class="p">[</span><span class="s2">"set"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"ns windows"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)</span><span class="o">.</span><span class="n">gain</span>
@@ -8671,7 +8576,7 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[14]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -8720,7 +8625,23 @@ write.csv(out, "checks_loglik.csv", row.names = FALSE)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>With 20 words, λ = 8 predicts reading times better than no forgetting (0.584 against 0.450 × 10⁻³). With 200 words, no forgetting (full surprisal) predicts them much better than λ = 8 (1.401 against 0.651 × 10⁻³), as in Exercise 3(c). Without forgetting, the additional words raise the gain from 0.450 to 1.401 × 10⁻³. With λ = 8 they add little (from 0.584 to 0.651 × 10⁻³), because almost all words more than 20 positions back are forgotten. So full surprisal fits better in Exercise 3(b) mainly because it can use distant words.</p>
+<p>With 20 words, λ = 8 predicts reading times better than no forgetting (0.584 against 0.450 × 10⁻³). With 200 words, no forgetting (full surprisal) predicts them much better than λ = 8 (1.401 against 0.651 × 10⁻³), as in Exercise 3(c). Without forgetting, the additional words raise the gain from 0.450 to 1.401 × 10⁻³. With λ = 8 they add little (from 0.584 to 0.651 × 10⁻³), because almost all words more than 20 positions back are forgotten. So full surprisal fits better in Exercise 3(b) mainly because it sees distant words and does not forget them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=checks-summary">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="What-the-checks-change-in-4(e)">What the checks change in 4(e)<a class="anchor-link" href="#What-the-checks-change-in-4(e)">¶</a></h3><ul>
+<li>On StructuralCost the answer does not change. $\lambda_{\mathrm{sc}} = 8$, and some forgetting fits better than none.</li>
+<li>On Natural Stories $\lambda_{\mathrm{nat}} = 8$ is not certain, since λ = 4 fits almost as well.</li>
+<li>With 20 words of context, λ = 8 fits better than no forgetting on Natural Stories too. With 200 words, no forgetting fits much better than λ = 8.</li>
+</ul>
+<p>So λ = 8 is compatible with both datasets only among the four tested values and with a short context, and only StructuralCost clearly selects it. This is weak support for a single forgetting rate.</p>
 </div>
 </div>
 </div>

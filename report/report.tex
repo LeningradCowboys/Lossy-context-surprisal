@@ -106,7 +106,7 @@ PP4 & 4 & The wind through the bustling street \textbf{carries} \ldots \\
 PP9 & 9 & The wind through the bustling street of the city in celebration \textbf{carries} \ldots \\
 \bottomrule
 \end{tabular}
-\caption{The nine conditions of StructuralCost, illustrated with the first critical set and the first control set. Within a set, the subject and the main verb are the same in every condition.}
+\caption{The nine conditions of StructuralCost, illustrated with the first critical set and the first control set. Within a set, the subject and the main verb are the same in every condition, except one control set with both \emph{clean} and \emph{cleans}.}
 \label{tab:design}
 \end{table}
 
@@ -178,7 +178,7 @@ The table for StructuralCost has 40,814 observations. Here the distance effect i
 The best lossy predictor is again $\lambda = 8$, so $\lsc = 8$ (Figure~\ref{fig:loglik}, right). This time it is better than full surprisal ($2.26$ against $1.91 \times 10^{-3}$), so some forgetting improves the fit. The curve is not regular, since $\lambda = 1$ fits better than $\lambda = 2$. Section~\ref{sec:checks} shows that this is due to the random samples.
 
 \paragraph{Does forgetting explain the distance effect?}
-A better fit does not show that lossy surprisal explains \emph{why} long dependencies are slow. If it did, the coefficient of distance should shrink towards zero once lossy surprisal is in the model. We test this with $\nat = 8$, as the assignment asks. Adding full surprisal does not shrink the coefficient, which even grows by 0.6\%. Adding lossy surprisal shrinks it by 12\%, from 0.0082 to 0.0072. Lossy surprisal thus goes in the right direction, but 88\% of the distance effect remains. The control items alone show no reduction at all. The difference between PP9 and PP0 grows from 0.07 to 0.10 when lossy surprisal is added (Table~\ref{tab:conditions}).
+A better fit does not show that lossy surprisal explains \emph{why} long dependencies are slow. If it did, the coefficient of distance should shrink towards zero once lossy surprisal is in the model. We test this with $\nat = 8$, as the assignment asks. Adding full surprisal does not shrink the coefficient, which even grows by 0.6\%. Adding lossy surprisal shrinks it by 12\%, from 0.0082 to 0.0072. Lossy surprisal thus goes in the right direction, but 88\% of the coefficient remains. The control items alone show no reduction at all. The difference between PP9 and PP0 grows from 0.07 to 0.10 when lossy surprisal is added (Table~\ref{tab:conditions}).
 
 \paragraph{Does it explain the differences between conditions?}
 We replace distance by the nine conditions, and again compare the coefficients with and without lossy surprisal ($\lambda = 8$). The condition PP0 has distance 0 like the baseline, but we keep it separate because it comes from other items with other verbs.
@@ -250,25 +250,25 @@ No forgetting & 0.450 & 1.401 \\
 \paragraph{Forgetting or a shorter context?}
 On Natural Stories, full surprisal can fit better because nothing is forgotten, or because it sees 200 words instead of 20. To separate the two, we compare $\lambda = 8$ and no forgetting with both limits (Table~\ref{tab:checks}, right). For $\lambda = 8$, the same words are forgotten among the last 20 in both cases.
 
-With 20 words, $\lambda = 8$ predicts reading times better than no forgetting, and this also holds in the 10 runs above. With 200 words the order is reversed. Without forgetting, the additional words raise the gain from 0.450 to $1.401 \times 10^{-3}$. With $\lambda = 8$ they add little, because the model forgets almost all of them. On average, fewer than one of these 180 words is kept in each memory state. Full surprisal is thus the best predictor on Natural Stories mainly because it can use distant words.
+With 20 words, $\lambda = 8$ predicts reading times better than no forgetting, and this also holds in the 10 runs above. With 200 words the order is reversed. Without forgetting, the additional words raise the gain from 0.450 to $1.401 \times 10^{-3}$. With $\lambda = 8$ they add little, because the model forgets almost all of them. On average, fewer than one of these 180 words is kept in each memory state. Full surprisal is thus the best predictor on Natural Stories mainly because it sees distant words and keeps them.
 
 \section{Discussion}
 \label{sec:discussion}
 
 \paragraph{Is it the same \texorpdfstring{$\lambda$}{lambda}?}
-Among the four values we tested, the two datasets are compatible with the same one. In our first run both prefer $\lambda = 8$. The new samples confirm this value on StructuralCost, but on Natural Stories $\lambda = 4$ fits almost as well. The stories do not contradict $\lambda = 8$, but they do not single it out either. Since 8 is the largest value we tested, we do not know the exact optimum. On StructuralCost it is finite, because full surprisal ($\lambda = \infty$) fits worse than $\lambda = 8$.
+Among the four values we tested, the two datasets are compatible with the same one. In our first run both prefer $\lambda = 8$. The new samples confirm this value on StructuralCost, but on Natural Stories $\lambda = 4$ fits almost as well. With 20 words of context, the stories do not contradict $\lambda = 8$, but they do not single it out either. Since 8 is the largest value we tested, we do not know the exact optimum. On StructuralCost it is finite, because full surprisal ($\lambda = \infty$) fits worse than $\lambda = 8$.
 
 \paragraph{Why do the two datasets differ?}
 On StructuralCost $\lambda = 8$ is better than full surprisal, and on Natural Stories it is the opposite. The first reason is the length of the context. In StructuralCost, full and lossy surprisal start from the same words and differ only by forgetting. In Natural Stories, full surprisal also sees distant words. When both see only the last 20 words, $\lambda = 8$ is better than no forgetting on Natural Stories too (Section~\ref{sec:checks}). The two datasets thus agree that some forgetting helps within a short context. A second possible reason is the number of long dependencies. They are rare in Natural Stories and frequent in StructuralCost (Figure~\ref{fig:distances}), and distance has a significant effect only in StructuralCost. Natural Stories gives forgetting little to explain, which could also be why it does not separate $\lambda = 4$ from $\lambda = 8$. The type of text may also matter, since readers of isolated sentences with repeated structures may develop special strategies, but we did not test this.
 
 \paragraph{How much does forgetting explain?}
-Even on StructuralCost, the support for lossy surprisal is limited. It removes only 12\% of the distance effect and a fifth of the extra cost of \ORC{} over PP, and it does not explain why a second embedded clause makes reading faster. In our procedure, forgetting depends only on linear distance, so the model mostly misses the role of structure. This is in line with \citet{nusbaumer2026structuralcost}, who find that the difficulty is driven by syntactic embedding beyond linear distance.
+Even on StructuralCost, the support is limited. Lossy surprisal reduces the distance coefficient by only 12\% and the extra cost of \ORC{} over PP by a fifth, and does not explain why a second embedded clause makes reading faster. Here, forgetting depends only on linear distance, so the model mostly misses the role of structure. This is in line with \citet{nusbaumer2026structuralcost}, who find that the difficulty is driven by syntactic embedding beyond linear distance.
 
 \paragraph{Limits.}
 We tested only four values of $\lambda$, and compared the two context lengths only for $\lambda = 8$ and in one run. The coefficients of distance and of the conditions also come from the first run only. More values of $\lambda$ would locate the two optima more precisely, and replacing forgotten words by plausible guesses would be closer to the theory.
 
 \paragraph{Conclusion.}
-A single forgetting rate, $\lambda = 8$, is compatible with both datasets, but only the controlled sentences clearly select it. On the stories, $\lambda = 4$ fits almost as well. With 20 words of context, forgetting with $\lambda = 8$ improves the fit on both datasets, but on the stories distant words help more than forgetting does. We see this as weak support for a single forgetting rate. Lossy-context surprisal captures a small part of the locality effect, and the role of syntactic structure remains largely unexplained.
+Among the four tested values and with at most 20 words of context, $\lambda = 8$ is compatible with both datasets, but only the controlled sentences clearly select it. With 200 words, no forgetting fits the stories much better. We see this as weak support for a single forgetting rate. Lossy-context surprisal captures a small part of the locality effect, and the role of syntactic structure remains largely unexplained.
 
 \setlength{\bibsep}{3pt}
 \small
