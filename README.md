@@ -37,7 +37,9 @@ Each task opens the executed notebook as an HTML file in the browser and saves i
 
 To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
-The StructuralCost data are in `data/`; the Natural Stories data are downloaded from GitHub on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
+The StructuralCost data are in `data/`; the Natural Stories data are downloaded from GitHub on the first run.
+
+No GPU is needed to run the notebooks. The GPT-2 surprisals were computed in advance and saved in `results/`; the notebooks load them and run the analyses. Exercises 1 and A also run GPT-2 on a few examples, which works on a CPU. To recompute the surprisals, see [Recomputing Surprisals with Colab](#recomputing-surprisals-with-colab).
 
 ## Tasks
 
@@ -54,14 +56,14 @@ The StructuralCost data are in `data/`; the Natural Stories data are downloaded 
 | `pixi run compute-samples` | Recompute the memory samples of exercise A into `results/samples_ns.csv`, overwriting it (about 25 min on CPU) |
 | `pixi run compute-checks` | Recompute the surprisals of the additional checks of exercise 4 into `results/checks/`, overwriting them (CPU: about 10 hours; for a GPU, use Colab below). Run `pixi run exercise4` afterwards to refit the models |
 
-## Recomputing without a GPU
+## Recomputing Surprisals with Colab
 
-There are two independent Colab notebooks. Open the one you need, select a GPU and run all cells; the last cell downloads the results as a zip to unzip into `results/`.
+There are two independent Colab notebooks. Open the one you need, select a GPU and run all cells. The last cell downloads a zip file; unzip it into `results/`.
 
-| Notebook | What it recomputes |
-| --- | --- |
-| [colab_lossy.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_lossy.ipynb) | Main surprisals, with `src/lossy_compute.py`: `results/ns/` and `results/sc_surprisal.csv` |
-| [colab_checks.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_checks.ipynb) | Additional checks of exercise 4, with `src/checks_compute.py`: `results/checks/` |
+| Notebook | What it recomputes | Download |
+| --- | --- | --- |
+| [colab_lossy.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_lossy.ipynb) | Main surprisals, with `src/lossy_compute.py`: `results/ns/` and `results/sc_surprisal.csv` | `results.zip` |
+| [colab_checks.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_checks.ipynb) | Additional checks of exercise 4, with `src/checks_compute.py`: `results/checks/` | `checks.zip` |
 
 ## Layout
 
