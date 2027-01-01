@@ -22,13 +22,13 @@ Each task opens the executed notebook as an HTML file in the browser and saves i
 
 To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
-The data are downloaded on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
+The StructuralCost data are in `data/`; the Natural Stories data are downloaded from GitHub on the first run. The GPT-2 surprisals are already in `results/`, so no GPU is needed.
 
 ## Tasks
 
 | Command | What it does |
 | --- | --- |
-| `pixi run get-data` | Download the datasets into `data/` (run automatically by the other tasks) |
+| `pixi run get-data` | Download the data files missing from `data/` (run automatically by the tasks that need them) |
 | `pixi run exercise1` | Natural Stories: predictors, areas of interest, `ns_verbs.csv` |
 | `pixi run exercise2` | StructuralCost: predictions, `sc_verbs.csv` |
 | `pixi run exercise3` | Natural Stories: mixed models in R, `ns_loglik.csv`, best λ |
@@ -60,11 +60,11 @@ exerciseA.ipynb Optional exercise A: how many samples?
 colab_lossy.ipynb   recompute the main surprisals on Colab
 colab_checks.ipynb  recompute the additional checks of exercise 4 on Colab
 results/        GPT-2 surprisals (committed)
-data/           downloaded datasets (not committed)
+data/           StructuralCost (committed), Natural Stories (downloaded, not committed)
 html/           HTML exports of the executed notebooks (committed)
 ```
 
 ## Data
 
 - **Natural Stories** (Futrell et al., 2021): [languageMIT/naturalstories](https://github.com/languageMIT/naturalstories) at commit `4700daa`: `processed_RTs.tsv` and the UD parse `stories-aligned.conllx`.
-- **StructuralCost** (Nusbaumer et al., 2026): [NAKALA, DOI 10.34847/nkl.7c467lyv](https://nakala.fr/10.34847/nkl.7c467lyv), CC BY-NC 4.0.
+- **StructuralCost** (Nusbaumer et al., 2026): [NAKALA, DOI 10.34847/nkl.7c467lyv](https://nakala.fr/10.34847/nkl.7c467lyv), CC BY-NC 4.0. `data/StructuralCost_critical.csv` and `data/StructuralCost_control.csv` are unmodified copies, included here so that the project does not depend on the availability of NAKALA.

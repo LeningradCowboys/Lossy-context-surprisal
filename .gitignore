@@ -1,5 +1,7 @@
-# downloaded by `pixi run get-data`
-data/
+# downloaded by `pixi run get-data`, except the StructuralCost files, which are committed
+data/*
+!data/StructuralCost_critical.csv
+!data/StructuralCost_control.csv
 
 # local project notes
 docs/
