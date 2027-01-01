@@ -4,7 +4,22 @@ Does a single forgetting rate λ fit reading times on both naturalistic text (Na
 
 ## Quick start
 
-Requires [pixi](https://pixi.sh).
+The project runs with [pixi](https://pixi.sh), which installs Python, R and all packages by itself on the first run. Check whether pixi is installed:
+
+```bash
+pixi --version
+```
+
+If the command is not found, install pixi, then **open a new terminal**:
+
+```bash
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+# macOS or Linux
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+Then get the project and run the exercises:
 
 ```bash
 git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
