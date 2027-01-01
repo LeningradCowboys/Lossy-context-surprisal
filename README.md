@@ -32,20 +32,21 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 | `pixi run exercise1` | Natural Stories: predictors, areas of interest, `ns_verbs.csv` |
 | `pixi run exercise2` | StructuralCost: predictions, `sc_verbs.csv` |
 | `pixi run exercise3` | Natural Stories: mixed models in R, `ns_loglik.csv`, best λ |
-| `pixi run exercise4` | StructuralCost: mixed models in R, `sc_loglik.csv`, best λ, comparison with Natural Stories |
+| `pixi run exercise4` | StructuralCost: mixed models in R, `sc_loglik.csv`, best λ, comparison with Natural Stories, two additional checks |
 | `pixi run exerciseA` | Optional exercise A: standard error of lossy surprisal, stratified sampling |
 | `pixi run lab` | Open Jupyter Lab in the project environment to run the notebooks cell by cell |
 | `pixi run compute` | Recompute all GPT-2 surprisals into `results/`, overwriting them (CPU in the pixi environment: several hours; for a GPU, use Colab below) |
 | `pixi run compute-samples` | Recompute the memory samples of exercise A into `results/samples_ns.csv`, overwriting it (about 25 min on CPU) |
+| `pixi run compute-checks` | Recompute the surprisals of the additional checks of exercise 4 into `results/checks/`, overwriting them (CPU: about 10 hours; for a GPU, use Colab below). Run `pixi run exercise4` afterwards to refit the models |
 
 ## Recomputing without a GPU
 
-Open [colab.ipynb in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `src/lossy_compute.py` and downloads `results/` as a zip.
+Open [colab.ipynb in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `src/lossy_compute.py` and `src/checks_compute.py` and downloads `results/` as a zip.
 
 ## Layout
 
 ```
-src/            get_data.py, features.py, predictors.py, lossy_compute.py, samples_compute.py, run_notebook.py
+src/            get_data.py, features.py, predictors.py, lossy_compute.py, samples_compute.py, checks_compute.py, run_notebook.py
 exercise1.ipynb Natural Stories
 exercise2.ipynb StructuralCost
 exercise3.ipynb Natural Stories: model fits

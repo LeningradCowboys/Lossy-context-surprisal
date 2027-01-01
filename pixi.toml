@@ -8,6 +8,7 @@ version = "0.1.0"
 get-data = "python src/get_data.py"
 compute = "python src/lossy_compute.py"
 compute-samples = "python src/samples_compute.py"
+compute-checks = "python src/checks_compute.py"
 exercise1 = { cmd = "python src/run_notebook.py exercise1", depends-on = ["get-data"] }
 exercise2 = { cmd = "python src/run_notebook.py exercise2", depends-on = ["get-data"] }
 exercise3 = "python src/run_notebook.py exercise3"
