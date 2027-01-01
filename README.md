@@ -29,15 +29,13 @@ pixi run exercise2   # same for html/exercise2.html
 pixi run exercise3   # same for html/exercise3.html (fits the R models)
 pixi run exercise4   # same for html/exercise4.html (fits the R models)
 pixi run exerciseA   # same for html/exerciseA.html (optional exercise A)
-# optional
-pixi run lab         # opens Jupyter Lab to run the notebooks cell by cell
 ```
 
 Each task opens the executed notebook as an HTML file in the browser and saves it in `html/`. The final report is in `report/`.
 
 To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
-The StructuralCost data are in `data/`; the Natural Stories data are downloaded from GitHub on the first run.
+The StructuralCost data are in `data/` because the NAKALA website is temporarily closed; the Natural Stories data are downloaded from GitHub on the first run.
 
 No GPU is needed to run the notebooks. The GPT-2 surprisals were computed in advance and saved in `results/`; the notebooks load them and run the analyses. Exercises 1 and A also run GPT-2 on a few examples, which works on a CPU. To recompute the surprisals, see [Recomputing Surprisals with Colab](#recomputing-surprisals-with-colab).
 

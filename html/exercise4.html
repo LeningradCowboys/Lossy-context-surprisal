@@ -7915,7 +7915,13 @@ m_dist    9 38645 38722 -19313     38627 201.07  1  &lt; 2.2e-16 ***</pre>
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>
----
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 </pre>
 </div>
@@ -8237,13 +8243,13 @@ condition2×ORC condition2×SRC   conditionORC</pre>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>1540000 
   conditionPP4   conditionPP9   conditionSRC 
-    0.07719445     0.08751474     0.0810343</pre>
+</pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>7 
+<pre>    0.07719445     0.08751474     0.08103437 
 </pre>
 </div>
 </div>
@@ -8442,6 +8448,279 @@ conditionSRC    0.081      0.093
 </ul>
 <p>The stimuli may also play a role, since isolated sentences with the same structure repeated across items may lead to reading strategies that differ from story reading, but our analyses do not test this.</p>
 <p>The StructuralCost estimate should be read with caution. Lossy surprisal explains only 12% of the distance coefficient (4(c)) and accounts for only a fifth of the extra cost of ORC over PP (4(d)), so most of the slowdown is not captured by forgetting as modelled here. Structure also matters, since ORC (0.174) is much slower than PP (0.068) at the same distance.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4e1a001">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Additional-check-1:-do-the-results-depend-on-the-memory-samples?">Additional check 1: do the results depend on the memory samples?<a class="anchor-link" href="#Additional-check-1:-do-the-results-depend-on-the-memory-samples?">¶</a></h3><p>The results above come from one run with S = 20. We repeated it 10 times on each dataset with new memory samples. The surprisals are computed by <code>src/checks_compute.py</code> (stored in <code>results/checks/</code>) and fitted with the same models.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c4e1a002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="o">%%</span><span class="k">script</span> Rscript -
+setwd("results")
+library(lme4)
+
+# Gain in log-likelihood per observation over the baseline, for each surprisal column of `new`.
+# `new` has one row per word: two columns that identify the word, then the surprisals.
+gains &lt;- function(d, new, set) {
+  keys &lt;- names(new)[1:2]
+  m0 &lt;- lmer(logRT ~ freq + length + freq_prev + length_prev +
+                 (1 | subject) + (1 | item), data = d, REML = FALSE)
+  word &lt;- match(paste(d[[keys[1]]], d[[keys[2]]]), paste(new[[1]], new[[2]]))
+  prev &lt;- match(paste(d[[keys[1]]], d[[keys[2]]] - 1), paste(new[[1]], new[[2]]))
+  stopifnot(!anyNA(word), !anyNA(prev))
+  columns &lt;- names(new)[-(1:2)]
+  gain &lt;- sapply(columns, function(column) {
+    d$surp &lt;- as.numeric(scale(new[[column]][word]))
+    d$surp_prev &lt;- as.numeric(scale(new[[column]][prev]))
+    as.numeric(logLik(update(m0, . ~ . + surp + surp_prev, data = d)) - logLik(m0)) / nrow(d)
+  })
+  data.frame(set = set, model = sub("surp_", "", columns), dloglik = gain)
+}
+
+ns &lt;- read.csv("ns_verbs.csv")
+sc &lt;- read.csv("sc_verbs.csv")
+out &lt;- gains(ns, read.csv("checks/ns_windows.csv"), "ns windows")
+for (r in 0:9) {
+  out &lt;- rbind(out,
+    gains(ns, read.csv(sprintf("checks/ns_run%d.csv", r)), paste("ns run", r)),
+    gains(sc, read.csv(sprintf("checks/sc_run%d.csv", r)), paste("sc run", r)))
+}
+write.csv(out, "checks_loglik.csv", row.names = FALSE)
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>Loading required package: Matrix
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c4e1a003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">checks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">RESULTS</span> <span class="o">/</span> <span class="s2">"checks_loglik.csv"</span><span class="p">)</span>
+<span class="n">checks</span><span class="p">[</span><span class="s2">"gain"</span><span class="p">]</span> <span class="o">=</span> <span class="n">checks</span><span class="o">.</span><span class="n">dloglik</span> <span class="o">*</span> <span class="mf">1e3</span>  <span class="c1"># ΔlogLik per observation (×10⁻³)</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Natural Stories"</span><span class="p">,</span> <span class="s2">"ns run"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"StructuralCost"</span><span class="p">,</span> <span class="s2">"sc run"</span><span class="p">)]:</span>
+    <span class="n">runs</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="n">checks</span><span class="p">[</span><span class="s2">"set"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)]</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"set"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"gain"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"mean gain"</span><span class="p">]</span> <span class="o">=</span> <span class="n">runs</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"times best"</span><span class="p">]</span> <span class="o">=</span> <span class="n">runs</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">runs</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr>
+<th></th>
+<th colspan="2" halign="left">Natural Stories</th>
+<th colspan="2" halign="left">StructuralCost</th>
+</tr>
+<tr>
+<th></th>
+<th>mean gain</th>
+<th>times best</th>
+<th>mean gain</th>
+<th>times best</th>
+</tr>
+<tr>
+<th>model</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>lam1</th>
+<td>0.301</td>
+<td>0</td>
+<td>0.789</td>
+<td>0</td>
+</tr>
+<tr>
+<th>lam2</th>
+<td>0.504</td>
+<td>1</td>
+<td>1.135</td>
+<td>0</td>
+</tr>
+<tr>
+<th>lam4</th>
+<td>0.587</td>
+<td>5</td>
+<td>1.930</td>
+<td>0</td>
+</tr>
+<tr>
+<th>lam8</th>
+<td>0.608</td>
+<td>4</td>
+<td>2.317</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4e1a004">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>On Natural Stories, the best λ does not stay the same when the memory samples change. λ = 4 fits best in 5 runs, λ = 8 in 4 runs and λ = 2 in 1 run. The mean gains of λ = 4 and λ = 8 are almost equal (0.587 and 0.608 × 10⁻³), so we cannot tell which of the two is better.</p>
+<p>On StructuralCost, λ = 8 fits best in all 10 runs. The new runs also explain the drop at λ = 2 in 4(b), where the gain was lower than at λ = 1 (0.69 against 1.18 × 10⁻³). On average over the 10 runs, λ = 2 is better than λ = 1 (1.135 against 0.789 × 10⁻³), so the drop was due to the random samples.</p>
+<p>So $\lambda_{\mathrm{sc}} = 8$ is reliable, while $\lambda_{\mathrm{nat}}$ could be 4 or 8.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4e1a005">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Additional-check-2:-does-the-20-word-limit-matter-on-Natural-Stories?">Additional check 2: does the 20-word limit matter on Natural Stories?<a class="anchor-link" href="#Additional-check-2:-does-the-20-word-limit-matter-on-Natural-Stories?">¶</a></h3><p>In Exercise 3(b), full surprisal fits better than λ = 8. But full surprisal sees up to 200 words and lossy surprisal at most 20, so the difference can come from forgetting or from the length of the context. To separate the two, we compare λ = 8 and no forgetting with both limits.</p>
+<p>The table shows ΔlogLik per observation (× 10⁻³), as in Exercise 3(b): the higher, the better the fit. λ = 8 uses new memory samples, so its value with 20 words (0.584) differs from the one in Exercise 3(b) (0.706).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c4e1a006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">window</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="n">checks</span><span class="p">[</span><span class="s2">"set"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"ns windows"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)</span><span class="o">.</span><span class="n">gain</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"20 words"</span><span class="p">:</span> <span class="p">[</span><span class="n">window</span><span class="p">[</span><span class="s2">"lam8_20"</span><span class="p">],</span> <span class="n">window</span><span class="p">[</span><span class="s2">"none_20"</span><span class="p">]],</span>
+              <span class="s2">"200 words"</span><span class="p">:</span> <span class="p">[</span><span class="n">window</span><span class="p">[</span><span class="s2">"lam8_200"</span><span class="p">],</span> <span class="n">ns_ll</span><span class="o">.</span><span class="n">dloglik</span><span class="p">[</span><span class="s2">"full"</span><span class="p">]]},</span>
+             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"λ = 8"</span><span class="p">,</span> <span class="s2">"no forgetting"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>20 words</th>
+<th>200 words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>λ = 8</th>
+<td>0.584</td>
+<td>0.651</td>
+</tr>
+<tr>
+<th>no forgetting</th>
+<td>0.450</td>
+<td>1.401</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4e1a007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>With 20 words, λ = 8 predicts reading times better than no forgetting (0.584 against 0.450 × 10⁻³). With 200 words, no forgetting (full surprisal) predicts them much better than λ = 8 (1.401 against 0.651 × 10⁻³), as in Exercise 3(c). Without forgetting, the additional words raise the gain from 0.450 to 1.401 × 10⁻³. With λ = 8 they add little (from 0.584 to 0.651 × 10⁻³), because almost all words more than 20 positions back are forgotten. So full surprisal fits better in Exercise 3(b) mainly because it can use distant words.</p>
 </div>
 </div>
 </div>
