@@ -41,7 +41,12 @@ The data are downloaded on the first run. The GPT-2 surprisals are already in `r
 
 ## Recomputing without a GPU
 
-Open [colab.ipynb in Colab](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab.ipynb) and run all cells. It runs the same `src/lossy_compute.py` and `src/checks_compute.py` and downloads `results/` as a zip.
+There are two independent Colab notebooks. Open the one you need, select a GPU and run all cells; the last cell downloads the results as a zip to unzip into `results/`.
+
+| Notebook | What it recomputes |
+| --- | --- |
+| [colab_lossy.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_lossy.ipynb) | Main surprisals, with `src/lossy_compute.py`: `results/ns/` and `results/sc_surprisal.csv` |
+| [colab_checks.ipynb](https://colab.research.google.com/github/LeningradCowboys/Lossy-context-surprisal/blob/main/colab_checks.ipynb) | Additional checks of exercise 4, with `src/checks_compute.py`: `results/checks/` |
 
 ## Layout
 
@@ -52,7 +57,8 @@ exercise2.ipynb StructuralCost
 exercise3.ipynb Natural Stories: model fits
 exercise4.ipynb StructuralCost: model fits, conclusion
 exerciseA.ipynb Optional exercise A: how many samples?
-colab.ipynb     recompute the surprisals on Colab
+colab_lossy.ipynb   recompute the main surprisals on Colab
+colab_checks.ipynb  recompute the additional checks of exercise 4 on Colab
 results/        GPT-2 surprisals (committed)
 data/           downloaded datasets (not committed)
 html/           HTML exports of the executed notebooks (committed)
