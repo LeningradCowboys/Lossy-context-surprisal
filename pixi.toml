@@ -5,7 +5,6 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 [tasks]
-all = { cmd = "python src/run_notebook.py all", depends-on = ["get-data"] }
 get-data = "python src/get_data.py"
 compute = "python src/lossy_compute.py"
 compute-samples = "python src/samples_compute.py"
@@ -15,7 +14,16 @@ exercise2 = { cmd = "python src/run_notebook.py exercise2", depends-on = ["get-d
 exercise3 = "python src/run_notebook.py exercise3"
 exercise4 = "python src/run_notebook.py exercise4"
 exerciseA = { cmd = "python src/run_notebook.py exerciseA", depends-on = ["get-data"] }
+all = { depends-on = ["exercise1", "exercise2", "exercise3", "exercise4", "exerciseA"] }
 lab = { cmd = "jupyter lab", depends-on = ["get-data"] }
+
+# On macOS and Linux, the R launcher of conda fails when the path of the project contains a space,
+# unless these variables are already set.
+[target.unix.activation.env]
+R_HOME_DIR = "$CONDA_PREFIX/lib/R"
+R_SHARE_DIR = "$CONDA_PREFIX/lib/R/share"
+R_INCLUDE_DIR = "$CONDA_PREFIX/lib/R/include"
+R_DOC_DIR = "$CONDA_PREFIX/lib/R/doc"
 
 [dependencies]
 python = "3.12.*"
