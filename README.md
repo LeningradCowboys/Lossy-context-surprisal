@@ -4,38 +4,50 @@ Does a single forgetting rate λ fit reading times on both naturalistic text (Na
 
 ## Quick start
 
-The project runs with [pixi](https://pixi.sh), which installs Python, R and all packages by itself on the first run. Check whether pixi is installed:
+The project runs with [pixi](https://pixi.sh), which installs Python, R and all packages by itself. Once pixi is installed, one command in the project folder runs all the exercises:
 
 ```bash
-pixi --version
+pixi run all
 ```
 
-If the command is not found, install pixi, then **open a new terminal**:
+**1. Install pixi**, if `pixi --version` does not find it. Then open a new terminal.
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+```
+
+macOS or Linux:
 
 ```bash
-# Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
-# macOS or Linux
 curl -fsSL https://pixi.sh/install.sh | sh
 ```
 
-Then get the project and run the exercises:
+**2. Get the project** (or unzip it, and open a terminal in the folder that contains `pixi.toml`):
 
 ```bash
 git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
 cd Lossy-context-surprisal
-pixi run exercise1   # runs the notebook, opens html/exercise1.html in the browser
-pixi run exercise2   # same for html/exercise2.html
-pixi run exercise3   # same for html/exercise3.html (fits the R models)
-pixi run exercise4   # same for html/exercise4.html (fits the R models)
-pixi run exerciseA   # same for html/exerciseA.html (optional exercise A)
 ```
 
-Each task opens the executed notebook as an HTML file in the browser and saves it in `html/`. The final report is in `report/`.
+**3. Run all the exercises**, or only one of them:
+
+```bash
+pixi run all
+```
+
+```bash
+pixi run exercise4
+```
+
+Each exercise runs its notebook, saves the result in `html/` (for example `html/exercise4.html`) and opens it in the browser. `pixi run all` runs exercises 1, 2, 3, 4 and A in this order, so it opens five pages. On a recent laptop this takes about 5 minutes, plus the installation the first time. The final report is [report/report.pdf](report/report.pdf).
+
+The first run needs an internet connection and about 6 GB of disk space, for the packages, the Natural Stories data and GPT-2. The environment is available for Windows, Linux (x86-64) and Macs with Apple Silicon.
 
 To run the notebooks cell by cell, start Jupyter Lab with `pixi run lab` and open the link it prints. The notebooks then run in the project environment, where Python packages and R are installed.
 
-The StructuralCost data are in `data/` because the NAKALA website is temporarily closed; the Natural Stories data are downloaded from GitHub on the first run.
+The StructuralCost data are already in `data/`. The Natural Stories data are downloaded from GitHub on the first run.
 
 No GPU is needed to run the notebooks. The GPT-2 surprisals were computed in advance and saved in `results/`; the notebooks load them and run the analyses. Exercises 1 and A also run GPT-2 on a few examples, which works on a CPU. To recompute the surprisals, see [Recomputing Surprisals with Colab](#recomputing-surprisals-with-colab).
 
@@ -43,6 +55,7 @@ No GPU is needed to run the notebooks. The GPT-2 surprisals were computed in adv
 
 | Command | What it does |
 | --- | --- |
+| `pixi run all` | Run exercises 1, 2, 3, 4 and A, one after the other |
 | `pixi run get-data` | Download the data files missing from `data/` (run automatically by the tasks that need them) |
 | `pixi run exercise1` | Natural Stories: predictors, areas of interest, `ns_verbs.csv` |
 | `pixi run exercise2` | StructuralCost: predictions, `sc_verbs.csv` |
@@ -66,17 +79,27 @@ There are two independent Colab notebooks. Open the one you need, select a GPU a
 ## Layout
 
 ```
-src/            get_data.py, features.py, predictors.py, lossy_compute.py, samples_compute.py, checks_compute.py, run_notebook.py
-exercise1.ipynb Natural Stories
-exercise2.ipynb StructuralCost
-exercise3.ipynb Natural Stories: model fits
-exercise4.ipynb StructuralCost: model fits, conclusion
-exerciseA.ipynb Optional exercise A: how many samples?
-colab_lossy.ipynb   recompute the main surprisals on Colab
-colab_checks.ipynb  recompute the additional checks of exercise 4 on Colab
-results/        GPT-2 surprisals (committed)
-data/           StructuralCost (committed), Natural Stories (downloaded, not committed)
-html/           HTML exports of the executed notebooks (committed)
+exercise1.ipynb      Natural Stories
+exercise2.ipynb      StructuralCost
+exercise3.ipynb      Natural Stories: model fits
+exercise4.ipynb      StructuralCost: model fits, conclusion, additional checks
+exerciseA.ipynb      Optional exercise A: how many samples?
+colab_lossy.ipynb    recompute the main surprisals on Colab
+colab_checks.ipynb   recompute the additional checks of exercise 4 on Colab
+src/                 Python scripts used by the notebooks and by the tasks above
+results/             GPT-2 surprisals and tables for the regressions (committed)
+data/                StructuralCost (committed), Natural Stories (downloaded, not committed)
+html/                HTML exports of the executed notebooks (committed)
+report/              report (PDF and LaTeX source)
+```
+
+## Rebuilding the report
+
+After a change in a notebook or in `src/`, update the code listing of the report, then compile it (this needs LaTeX with latexmk):
+
+```bash
+pixi run python report/build_code_appendix.py
+latexmk -cd -pdf report/report.tex
 ```
 
 ## Data

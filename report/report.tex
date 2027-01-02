@@ -7,7 +7,9 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
+\usepackage{fvextra}
 \usepackage[font=small,labelfont=bf,skip=4pt]{caption}
 \usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
@@ -18,6 +20,19 @@
 \makeatletter
 \renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.3ex plus .4ex minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
 \makeatother
+
+% Characters used in the code of Appendix B
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{221D}{\ensuremath{\propto}}
+\DeclareUnicodeCharacter{221A}{\ensuremath{\surd}}
+\DeclareUnicodeCharacter{207B}{\ensuremath{^{-}}}
+\DeclareUnicodeCharacter{00B3}{\ensuremath{^{3}}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
 
 % Open points are printed in red. Search for \TODO to find them.
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO} #1\textbf{]}}}
@@ -46,7 +61,7 @@ Lossy-context surprisal \citep{futrell2020lossy} drops the assumption of perfect
 \emph{Does a single forgetting rate $\lambda$ fit best on both naturalistic and controlled data?}
 \end{quote}
 
-We compare two datasets of self-paced reading times. Natural Stories contains ordinary stories, where long dependencies are rare. StructuralCost contains constructed sentences, where the distance between the subject and the verb is manipulated on purpose. We first describe how lossy surprisal is computed, which verbs we compare and which models we fit (Section~\ref{sec:method}). We then look at what the model predicts before using any reading time (Section~\ref{sec:predictions}) and fit the reading times of each dataset (Sections~\ref{sec:nat} and~\ref{sec:sc}). Finally, we check how much the results depend on the random memory samples and on the length of the context (Section~\ref{sec:checks}), and compare the two datasets (Section~\ref{sec:discussion}).
+We compare two datasets of self-paced reading times. Natural Stories contains ordinary stories, where long dependencies are rare. StructuralCost contains constructed sentences, where the distance between the subject and the verb is manipulated on purpose. We first look at what the model predicts before using any reading time. We then fit the reading times of each dataset, and check how much the results depend on the random memory samples and on the length of the context.
 
 \section{Method: surprisal, data and models}
 \label{sec:method}
@@ -72,16 +87,16 @@ The theory leaves several choices open, and the procedure settles each of them i
 \end{itemize}
 
 \paragraph{Reading times.}
-Natural Stories \citep{futrell2021natural} is already screened by its authors, and we verified it. The file has 180 participants and 10 stories, reading times between 101 and 2,992~ms, and at least 5 correct answers out of 6 for each story that a participant read. The files of StructuralCost \citep{nusbaumer2026structuralcost} are described as screened, but we found reading times from 1 to 1,045,499~ms and accuracies down to 0.52. We therefore applied the announced criteria ourselves. We removed reading times outside 100--3,000~ms and participants with an accuracy below 0.7, which keeps 456 of the 475 participants. The same range of reading times is then used in both datasets, but the comprehension criteria still differ, because Natural Stories was only released after its own screening.
+Natural Stories \citep{futrell2021natural} is already screened by its authors, and we verified it. The file has 180 participants and 10 stories, reading times between 101 and 2,992~ms, and at least 5 correct answers out of 6 for each story that a participant read. The files of StructuralCost \citep{nusbaumer2026structuralcost} are described as screened, but we found reading times from 1 to 1,045,499~ms and accuracies down to 0.52. We therefore applied the announced criteria ourselves. We removed reading times outside 100--3,000~ms and participants with an accuracy below 0.7, which keeps 456 of the 475 participants. The comprehension criterion of Natural Stories remains stricter.
 
 \paragraph{Which verbs.}
-As asked in the assignment, we analyse only verbs whose subject comes before them. In StructuralCost this is the main verb of each of the 450 sentences. They come in 60 critical sets of six sentences and 30 control sets of three, and the sentences of a set share the subject and the main verb (Table~\ref{tab:design}). In the critical sets, the subject is followed by nothing (Baseline), by a prepositional phrase (PP), by a subject or an object relative clause (\SRC, \ORC), or by two nested relative clauses of the same type (\dSRC, \dORC). In the control sets, it is followed by nothing or by prepositional phrases of 4 or 9 words (PP0, PP4, PP9). In Natural Stories we take every verb with a subject to its left in the dependency parse. The assignment leaves two cases open. When a verb has two subjects to its left (7 verbs), we use the nearest one. In these seven sentences the nearest one is the real subject of the verb, as in \emph{One of the slippers she could not find}, where the subject of \emph{find} is \emph{she}. We exclude \emph{it's}, where the subject and the verb are read as a single word and no distance can be computed. This gives 927 verbs. The distance is the number of words between the subject and the verb.
+As asked in the assignment, we analyse only verbs whose subject comes before them. In StructuralCost this is the main verb of each of the 450 sentences. They come in 60 critical sets of six sentences and 30 control sets of three, and the sentences of a set share the subject and the main verb (Table~\ref{tab:design}). In the critical sets, the subject is followed by nothing (Baseline), by a prepositional phrase (PP), by a subject or an object relative clause (\SRC, \ORC), or by two nested relative clauses of the same type (\dSRC, \dORC). In the control sets, it is followed by nothing or by prepositional phrases of 4 or 9 words (PP0, PP4, PP9). In Natural Stories we take every verb with a subject to its left in the dependency parse. The assignment leaves two cases open. When a verb has two subjects to its left (7 verbs), we use the nearest one. In these seven sentences it is the real subject, like \emph{she} in \emph{One of the slippers she could not find}. We exclude \emph{it's}, where the subject and the verb are read as a single word and no distance can be computed. This gives 927 verbs. The distance is the number of words between the subject and the verb.
 
 Figure~\ref{fig:distances} shows how different the two datasets are. In Natural Stories, 54\% of the verbs directly follow their subject and only 100 verbs (10.8\%) have a distance of 4 or more. In StructuralCost this holds for 80\% of the sentences. If forgetting matters mostly for long dependencies, StructuralCost should show it more clearly.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.74\linewidth]{distances.png}
+\includegraphics[width=0.70\linewidth]{distances.png}
 \caption{Subject--verb distance in the two datasets. The dashed line separates distances of 4 or more.}
 \label{fig:distances}
 \end{figure}
@@ -106,7 +121,7 @@ PP4 & 4 & The wind through the bustling street \textbf{carries} \ldots \\
 PP9 & 9 & The wind through the bustling street of the city in celebration \textbf{carries} \ldots \\
 \bottomrule
 \end{tabular}
-\caption{The nine conditions of StructuralCost, illustrated with the first critical set and the first control set. Within a set, the subject and the main verb are the same in every condition.}
+\caption{The nine conditions of StructuralCost, illustrated with the first critical set and the first control set. Within a set, the subject and the main verb are the same in every condition, except one control set with both \emph{clean} and \emph{cleans}.}
 \label{tab:design}
 \end{table}
 
@@ -128,12 +143,12 @@ Figure~\ref{fig:predictions} shows the mean surprisal of the main verb. Full sur
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.56\linewidth]{predictions.png}
+\includegraphics[width=0.53\linewidth]{predictions.png}
 \caption{Mean surprisal of the main verb in the control items of StructuralCost (30 sentences per distance). The labels \texttt{surp\_lam1} to \texttt{surp\_lam8} stand for lossy surprisal with $\lambda = 1$ to 8, and \texttt{surp\_full} for full surprisal.}
 \label{fig:predictions}
 \end{figure}
 
-A second test uses structure. Readers are \emph{faster} on the main verb after two embedded relative clauses (\dSRC, \dORC) than after one (\SRC, \ORC), although the distance is longer \citep{nusbaumer2026structuralcost}. Table~\ref{tab:contrasts} shows that no predictor gives both speedups. Full surprisal predicts the first one only. Lossy surprisal with $\lambda = 4$ or 8 predicts the second one only. Since forgetting depends on distance and not on structure, this is a first sign that it cannot explain everything. The next step is to see whether these predictions fit real reading times.
+A second test uses structure. Readers are \emph{faster} on the main verb after two embedded relative clauses (\dSRC, \dORC) than after one (\SRC, \ORC), although the distance is longer \citep{nusbaumer2026structuralcost}. Table~\ref{tab:contrasts} shows that no predictor gives both speedups. Full surprisal predicts the first one only. Lossy surprisal with $\lambda = 4$ or 8 predicts the second one only. Since forgetting depends on distance and not on structure, this is a first sign that it cannot explain everything.
 
 \begin{table}[!htb]
 \centering\small
@@ -145,7 +160,7 @@ A second test uses structure. Readers are \emph{faster} on the main verb after t
 \dORC{} $-$ \ORC & $-0.02$ & 0.00 & $-0.11$ & $-0.26$ & 0.51 \\
 \bottomrule
 \end{tabular}
-\caption{Difference in mean surprisal of the main verb (bits). Readers are faster in both contrasts, so a correct prediction is negative in both rows.}
+\caption{Difference in mean surprisal of the main verb (bits). A correct prediction is negative in both rows.}
 \label{tab:contrasts}
 \end{table}
 
@@ -160,12 +175,12 @@ The table has 77,302 observations. Distance does not improve the baseline ($\chi
 
 Surprisal does improve the baseline (Figure~\ref{fig:loglik}, left). Among the lossy predictors the fit gets better as $\lambda$ grows, from $0.27 \times 10^{-3}$ at $\lambda = 1$ to $0.71 \times 10^{-3}$ at $\lambda = 8$. The best tested value is therefore $\nat = 8$. However, full surprisal is the best predictor, about twice as good ($1.40 \times 10^{-3}$).
 
-This is not surprising given Figure~\ref{fig:distances}. Forgetting should help mainly on long dependencies, and there are few of them. On the other verbs it mostly removes useful context. The comparison is also not completely fair. Full surprisal sees up to 200 words and lossy surprisal at most 20, and lossy surprisal contains sampling noise. Both differences can lower its fit for reasons that are not about forgetting, and we test them in Section~\ref{sec:checks}. StructuralCost avoids the first problem, because its sentences have only 13 to 15 words.
+This is not surprising given Figure~\ref{fig:distances}. Forgetting should help mainly on long dependencies, and there are few of them. On the other verbs it mostly removes useful context. The comparison is also not fully fair. Full surprisal sees up to 200 words and lossy surprisal at most 20, and lossy surprisal is noisy. Both differences can lower its fit for reasons that are not about forgetting, and we test them in Section~\ref{sec:checks}. StructuralCost avoids the first problem, because its sentences have only 13 to 15 words.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.76\linewidth]{loglik.png}
-\caption{Gain in log-likelihood per observation over the baseline. Higher is better. The vertical axes of the two panels have different ranges.}
+\caption{Gain in log-likelihood per observation over the baseline, in our first run. Higher is better. Full surprisal sees up to 200 words. The vertical axes have different ranges.}
 \label{fig:loglik}
 \end{figure}
 
@@ -178,12 +193,10 @@ The table for StructuralCost has 40,814 observations. Here the distance effect i
 The best lossy predictor is again $\lambda = 8$, so $\lsc = 8$ (Figure~\ref{fig:loglik}, right). This time it is better than full surprisal ($2.26$ against $1.91 \times 10^{-3}$), so some forgetting improves the fit. The curve is not regular, since $\lambda = 1$ fits better than $\lambda = 2$. Section~\ref{sec:checks} shows that this is due to the random samples.
 
 \paragraph{Does forgetting explain the distance effect?}
-A better fit does not show that lossy surprisal explains \emph{why} long dependencies are slow. If it did, the coefficient of distance should shrink towards zero once lossy surprisal is in the model. We test this with $\nat = 8$, as the assignment asks. Adding full surprisal does not shrink the coefficient, which even grows by 0.6\%. Adding lossy surprisal shrinks it by 12\%, from 0.0082 to 0.0072. Lossy surprisal thus goes in the right direction, but 88\% of the distance effect remains. The control items alone show no reduction at all. The difference between PP9 and PP0 grows from 0.07 to 0.10 when lossy surprisal is added (Table~\ref{tab:conditions}).
+A better fit does not show that lossy surprisal explains \emph{why} long dependencies are slow. If it did, the coefficient of distance should shrink towards zero once lossy surprisal is in the model. We test this with $\nat = 8$, as the assignment asks. Adding full surprisal does not shrink the coefficient, which even grows by 0.6\%. Adding lossy surprisal shrinks it by 12\%, from 0.0082 to 0.0072. Lossy surprisal thus goes in the right direction, but 88\% of the coefficient remains. The control items alone show no reduction at all. The difference between PP9 and PP0 grows from 0.07 to 0.10 when lossy surprisal is added (Table~\ref{tab:conditions}).
 
 \paragraph{Does it explain the differences between conditions?}
-We replace distance by the nine conditions, and again compare the coefficients with and without lossy surprisal ($\lambda = 8$). The condition PP0 has distance 0 like the baseline, but we keep it separate because it comes from other items with other verbs.
-
-Table~\ref{tab:conditions} shows that only \dORC{} shrinks, from 0.148 to 0.136. \ORC{} and PP0 barely change, and the other coefficients grow.
+We replace distance by the nine conditions, and again compare the coefficients with and without lossy surprisal ($\lambda = 8$). The condition PP0 has distance 0 like the baseline, but we keep it separate because it comes from other items with other verbs. Table~\ref{tab:conditions} shows that only \dORC{} shrinks, from 0.148 to 0.136. \ORC{} and PP0 barely change, and the other coefficients grow.
 
 All these coefficients are relative to the Baseline condition, so each of them mixes the effect of distance with the effect of structure. To see the cost of structure alone, we compare conditions with the same distance. At 4 words, \ORC{} is much slower than PP, with a difference of 0.106. Lossy surprisal reduces it only to 0.086, which is about a fifth less. \SRC{} costs only a little more than PP (0.013), and with lossy surprisal the difference falls to 0.003. We did not test whether this small difference is significant, so we draw no conclusion from it. The two speedups of Section~\ref{sec:predictions} are visible as well, since \dSRC{} and \dORC{} have smaller coefficients than \SRC{} and \ORC. Lossy surprisal does not explain them, because both differences remain when it is added.
 
@@ -206,7 +219,7 @@ With lossy surprisal ($\lambda = 8$) & 0.090 & 0.093 & 0.176 & 0.079 & \textbf{0
 \label{sec:checks}
 
 \paragraph{How noisy is one value?}
-Lossy surprisal is a random estimate, so we measured its standard error on 200 words of Natural Stories. The error falls as $1/\sqrt{S}$. At $\lambda = 2$ it is 1.09 bits on average for $S = 10$ and 0.49 bits for $S = 50$. At $\lambda = 8$ it is 0.82 and 0.38 bits. With our $S = 20$ the error lies between these values, so the lossy surprisal of a single word is noisy. The most variable words often complete an expression, such as \emph{play} in \emph{child's play}. At $\lambda = 2$ its mean surprisal is 8.45 bits when the previous word is kept and 22.46 bits when it is forgotten. We also tried to reduce the error on StructuralCost sentences by drawing half of the samples with the subject kept and half with the subject forgotten (stratified sampling). This helped in only one of the four cases we tested, the one where $\rho(d)$ is close to $1/2$. To see what the gain depends on, we took the 60 critical PP sentences at $\lambda = 8$, where $\rho(d) = 0.54$ for all of them, and computed the surprisal of the verb for all 64 possible memory states. Stratification lowers the standard error in 55 of the 60 sentences, and the more so the more keeping the subject changes the surprisal of the verb (Spearman correlation $-0.84$).
+Lossy surprisal is a random estimate, so we measured its standard error on 200 words of Natural Stories. The error falls as $1/\sqrt{S}$. At $\lambda = 2$ it is 1.09 bits on average for $S = 10$ and 0.49 bits for $S = 50$. At $\lambda = 8$ it is 0.82 and 0.38 bits. With our $S = 20$ the error lies between these values, so the lossy surprisal of a single word is noisy. The most variable words often complete an expression, such as \emph{play} in \emph{child's play}. At $\lambda = 2$ its mean surprisal is 8.45 bits when the previous word is kept and 22.46 bits when it is forgotten. We also tried to reduce the error on StructuralCost sentences by drawing half of the samples with the subject kept and half with the subject forgotten (stratified sampling). This helped in only one of the four cases we tested, the one where $\rho(d)$ is close to $1/2$. To see what the gain depends on, we took the 60 critical PP sentences at $\lambda = 8$ ($\rho(d) = 0.54$), and computed the surprisal of the verb for all 64 possible memory states. Stratification lowers the standard error in 55 of the 60 sentences, and the more so the more keeping the subject changes the surprisal of the verb (Spearman correlation $-0.84$).
 
 \paragraph{Does the best \texorpdfstring{$\lambda$}{lambda} depend on the samples?}
 The results of Sections~\ref{sec:nat} and~\ref{sec:sc} come from one run with $S = 20$. When each of us ran the computation, we did not obtain the same results, because the memory samples were different. We therefore repeated the computation 10 times on each dataset with new samples, and fitted the same models (Table~\ref{tab:checks}, left).
@@ -248,30 +261,30 @@ No forgetting & 0.450 & 1.401 \\
 \end{table}
 
 \paragraph{Forgetting or a shorter context?}
-On Natural Stories, full surprisal can fit better because nothing is forgotten, or because it sees 200 words instead of 20. To separate the two, we compare $\lambda = 8$ and no forgetting with both limits (Table~\ref{tab:checks}, right). For $\lambda = 8$, the same words are forgotten among the last 20 in both cases.
+On Natural Stories, full surprisal can fit better because nothing is forgotten, or because it sees 200 words instead of 20. To separate the two, we compare $\lambda = 8$ and no forgetting with both limits (Table~\ref{tab:checks}, right). For $\lambda = 8$, the same words are forgotten among the last 20.
 
-With 20 words, $\lambda = 8$ predicts reading times better than no forgetting, and this also holds in the 10 runs above. With 200 words the order is reversed. Without forgetting, the additional words raise the gain from 0.450 to $1.401 \times 10^{-3}$. With $\lambda = 8$ they add little, because the model forgets almost all of them. On average, fewer than one of these 180 words is kept in each memory state. Full surprisal is thus the best predictor on Natural Stories mainly because it can use distant words.
+With 20 words, $\lambda = 8$ predicts reading times better than no forgetting, and this also holds in the 10 runs above. With 200 words the order is reversed. Without forgetting, the additional words raise the gain from 0.450 to $1.401 \times 10^{-3}$. With $\lambda = 8$ they add little, because the model forgets almost all of them. On average, fewer than one of these 180 words is kept in each memory state. Full surprisal is thus the best predictor on Natural Stories mainly because it sees distant words and keeps them.
 
 \section{Discussion}
 \label{sec:discussion}
 
 \paragraph{Is it the same \texorpdfstring{$\lambda$}{lambda}?}
-Among the four values we tested, the two datasets are compatible with the same one. In our first run both prefer $\lambda = 8$. The new samples confirm this value on StructuralCost, but on Natural Stories $\lambda = 4$ fits almost as well. The stories do not contradict $\lambda = 8$, but they do not single it out either. Since 8 is the largest value we tested, we do not know the exact optimum. On StructuralCost it is finite, because full surprisal ($\lambda = \infty$) fits worse than $\lambda = 8$.
+Among the four values we tested, the two datasets are compatible with the same one. In our first run both prefer $\lambda = 8$. The new samples confirm this value on StructuralCost, but on Natural Stories $\lambda = 4$ fits almost as well. With 20 words of context, the stories do not contradict $\lambda = 8$, but they do not single it out either. Since 8 is the largest value we tested, we do not know the exact optimum. On StructuralCost it is finite, because full surprisal ($\lambda = \infty$) fits worse than $\lambda = 8$.
 
 \paragraph{Why do the two datasets differ?}
 On StructuralCost $\lambda = 8$ is better than full surprisal, and on Natural Stories it is the opposite. The first reason is the length of the context. In StructuralCost, full and lossy surprisal start from the same words and differ only by forgetting. In Natural Stories, full surprisal also sees distant words. When both see only the last 20 words, $\lambda = 8$ is better than no forgetting on Natural Stories too (Section~\ref{sec:checks}). The two datasets thus agree that some forgetting helps within a short context. A second possible reason is the number of long dependencies. They are rare in Natural Stories and frequent in StructuralCost (Figure~\ref{fig:distances}), and distance has a significant effect only in StructuralCost. Natural Stories gives forgetting little to explain, which could also be why it does not separate $\lambda = 4$ from $\lambda = 8$. The type of text may also matter, since readers of isolated sentences with repeated structures may develop special strategies, but we did not test this.
 
 \paragraph{How much does forgetting explain?}
-Even on StructuralCost, the support for lossy surprisal is limited. It removes only 12\% of the distance effect and a fifth of the extra cost of \ORC{} over PP, and it does not explain why a second embedded clause makes reading faster. In our procedure, forgetting depends only on linear distance, so the model mostly misses the role of structure. This is in line with \citet{nusbaumer2026structuralcost}, who find that the difficulty is driven by syntactic embedding beyond linear distance.
+Even on StructuralCost, the support is limited. Lossy surprisal reduces the distance coefficient by only 12\% and the extra cost of \ORC{} over PP by a fifth, and does not explain why a second embedded clause makes reading faster. Here, forgetting depends only on linear distance, so the model mostly misses the role of structure. This is in line with \citet{nusbaumer2026structuralcost}, who find that the difficulty is driven by syntactic embedding beyond linear distance.
 
 \paragraph{Limits.}
-We tested only four values of $\lambda$, and compared the two context lengths only for $\lambda = 8$ and in one run. The coefficients of distance and of the conditions also come from the first run only. More values of $\lambda$ would locate the two optima more precisely, and replacing forgotten words by plausible guesses would be closer to the theory.
+We tested only four values of $\lambda$, and compared the two context lengths only at $\lambda = 8$, in one run. The coefficients of distance and of the conditions also come from the first run only. More values of $\lambda$ would locate the optima better, and replacing forgotten words by plausible guesses would be closer to the theory.
 
 \paragraph{Conclusion.}
-A single forgetting rate, $\lambda = 8$, is compatible with both datasets, but only the controlled sentences clearly select it. On the stories, $\lambda = 4$ fits almost as well. With 20 words of context, forgetting with $\lambda = 8$ improves the fit on both datasets, but on the stories distant words help more than forgetting does. We see this as weak support for a single forgetting rate. Lossy-context surprisal captures a small part of the locality effect, and the role of syntactic structure remains largely unexplained.
+Among the four tested values and with at most 20 words of context, $\lambda = 8$ is compatible with both datasets, but only the controlled sentences clearly select it. With 200 words, no forgetting fits the stories much better. We see this as weak support for a single forgetting rate. Lossy-context surprisal captures a small part of the locality effect, and the role of structure remains largely unexplained.
 
-\setlength{\bibsep}{3pt}
-\small
+\setlength{\bibsep}{2pt}
+\footnotesize
 \bibliographystyle{plainnat}
 \bibliography{references}
 
@@ -284,20 +297,51 @@ A single forgetting rate, $\lambda = 8$, is compatible with both datasets, but o
 \subsection*{Tools and what they were used for}
 
 \begin{center}\small
-\begin{tabular}{p{2.6cm}p{12.4cm}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{13.2cm}@{}}
 \toprule
-Tool & Used for \\
+Tool (used by) & Used for \\
 \midrule
-ChatGPT & Understanding the assignment, and designing the structure and workflow of the project. The conversation is available at \url{https://chatgpt.com/share/6b265e7a-2cd4-83eb-857e-92e3db691c96}. \\
+ChatGPT (Zhiyi) & Understanding the assignment, and designing the structure and workflow of the project. The conversation is available at \url{https://chatgpt.com/share/6b265e7a-2cd4-83eb-857e-92e3db691c96}. \\
+\addlinespace
+Claude Code and Claude (Zhiyi) & \textbf{Setup.} Software environment and download script. \textbf{Code.} Passing the random generator as an argument in the functions of the assignment. \TODO{Zhiyi: is this row correct, and which other scripts and notebook cells did it write?} \textbf{Explanations and review.} What the questions ask, checks of the code and of the notebook answers. \textbf{Report.} Outline and first draft. \\
+\addlinespace
+Claude Code (Zhexi) & \textbf{Code.} A second implementation of the project, used only for comparison. First version of the two checks of Section~\ref{sec:checks}. The task \texttt{pixi run all}. \textbf{Review and writing.} Checking notebook 4, the report and the README, small corrections of their text, and the draft of this appendix. \\
+\addlinespace
+Codex (Zhexi) & \textbf{Review.} Checking the notebooks, the report, the README and the reviews written by Claude Code. \textbf{Code.} The script that writes the listing of Appendix~\ref{app:code}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\TODO{to be finished}
+The surprisal functions and the R models of Exercises 3 and 4 were given by the assignment. The answers in the notebooks were first written by \TODO{Zhiyi: for example ``us'' or ``us with the help of Claude''}.
+
+\subsection*{How we tested that the content is correct}
+
+\paragraph{A second implementation.}
+One of us had a separate program for the same surprisals (written with Claude Code). An error in only one of the two programs should appear as a difference. An error made in both would not. Full surprisal differs by at most 0.0003 bits, on all 10,256 words of Natural Stories and 900 words of StructuralCost. With the same random seeds, the lossy values of StructuralCost differ by less than 0.0001 bits.
+
+\paragraph{The checks of Section~\ref{sec:checks}.}
+They were computed twice, on two computers, with the same random choices. The 109,920 values of the ten runs differ by at most 0.0001 bits, and the values of the comparison of 20 and 200 words by at most 0.0005 bits.
+
+\paragraph{Running everything again.}
+From a clean copy of the project, \texttt{pixi run all} gives the same tables and the same log-likelihoods (up to $10^{-8}$). Codex also fitted the models of Exercises 3 and 4 with another version of R and \texttt{lme4}, with the same result up to $10^{-6}$.
+
+\paragraph{Checks made by ourselves.}
+\TODO{Only you can fill this in. Keep what is true and delete the rest: we compared each number in the report with the notebook outputs; we ran the notebooks again from the top; we read the code written by AI and can explain it; we opened the cited papers and checked what we say about them; we counted some subject--verb distances by hand.}
+
+\subsection*{Mistakes found in AI answers}
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \textbf{A conclusion from a single run.} The first draft compared the values of $\lambda$ from one run only. With other memory samples the best value on Natural Stories changed, so we added Section~\ref{sec:checks}. Claude Code then made the same mistake again. After one new run it reported that $\lambda = 8$ was no longer better than full surprisal on StructuralCost. This happened in only 1 of the 10 runs.
+\item \textbf{A wrong explanation.} Claude Code wrote that full surprisal is better on Natural Stories only because it sees 200 words instead of 20. Codex objected that lossy surprisal had never been tested with 200 words. This test (Table~\ref{tab:checks}, right) showed that forgetting matters too.
+\item \textbf{Data described as screened.} The assignment and the documentation of StructuralCost say that extreme reading times are already excluded, and the AI first repeated this. The files contain values up to 1,045,499~ms and 19 participants below 70\% correct answers.
+\end{itemize}
 
 \clearpage
 \section{Code}
+\label{app:code}
 
-\TODO{Add the code here, or the link to the repository.}
+The code is also available at \url{https://github.com/LeningradCowboys/Lossy-context-surprisal}, where the README explains how to run it (\texttt{pixi run all}). Below are the code cells of the notebooks, then the Python files in \texttt{src/}. The notebooks also contain the outputs and the written answers.
+
+\input{code_appendix}
 
 \end{document}
