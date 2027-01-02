@@ -1,0 +1,1150 @@
+\subsection*{exercise1.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.get_data import DATA, ROOT
+from src.features import ns_words, word_features, add_prev
+
+RESULTS = ROOT / "results"
+
+# Cell 4
+# Check the screening of processed_RTs.tsv
+rt = pd.read_csv(
+    DATA / "processed_RTs.tsv",
+    sep="\t",
+    usecols=["WorkerId", "item", "zone", "word", "RT", "correct"]
+)
+print('Overview of Natural Stories data (processed_RTs.tsv):')
+print(f"{rt.WorkerId.nunique()} participants, {rt.item.nunique()} stories")
+print(f"RT range: {rt.RT.min()}–{rt.RT.max()} ms")
+print(f"Comprehension score range (of 6): {rt.correct.min()}–{rt.correct.max()}")
+
+# Cell 6
+# One row per word (story × zone): word-level predictors and their values on the previous word
+words = ns_words(rt)
+words = add_prev(words.join(word_features(words.word)), "story", ["freq", "length"])
+
+print(f"{len(words):,} words in {words.story.nunique()} stories")
+print("unknown to wordfreq (freq = 0):", words.loc[words.freq == 0, "word"].tolist())
+words.head()
+
+# Cell 7
+# Trial-level table: one row per participant × word, with the word-level predictors
+# Rename the original item (story ID) before merging lexical items
+trials = (rt.rename(columns={"WorkerId": "subject", "item": "story"})
+          .assign(logRT=lambda d: np.log(d.RT))
+          .drop(columns="word")
+          .merge(words, on=["story", "zone"], validate="many_to_one"))
+trials = trials[["subject", "item", "story", "zone", "word", "logRT",
+                 "freq", "length", "freq_prev", "length_prev"]]
+
+print(f"{len(trials):,} trials")
+trials.head()
+
+# Cell 10
+LAMBDAS = [1, 2, 4, 8]
+d = np.arange(1, 21)
+
+fig, ax = plt.subplots(figsize=(6, 3.5))
+for lam in LAMBDAS:
+    ax.plot(d, np.exp(-d / lam), marker="o", ms=3, label=f"λ = {lam}")
+ax.axhline(0.5, color="grey", lw=0.8, ls="--")
+ax.set(xlabel="distance d to the target (words)", ylabel="ρ(d) = P(word kept)", xticks=[1, 5, 10, 15, 20])
+handles, labels = ax.get_legend_handles_labels()
+ax.legend(handles[::-1], labels[::-1])
+plt.show()
+
+pd.DataFrame({
+    "λ": LAMBDAS,
+    "d with ρ(d) = 1/2": [lam * np.log(2) for lam in LAMBDAS],
+    "P(previous word kept)": [np.exp(-1 / lam) for lam in LAMBDAS],
+    "P(previous word erased)": [1 - np.exp(-1 / lam) for lam in LAMBDAS],
+}).round(2)
+
+# Cell 13
+# surp_full comes from src/lossy_compute.py: GPT-2, context = the last 200 words of the same story
+surp = pd.concat(pd.read_csv(f) for f in sorted((RESULTS / "ns").glob("story*.csv")))
+ns = words.merge(surp, on=["story", "zone", "word"], validate="one_to_one")
+assert len(ns) == len(words)
+
+# Subword surprisals of two regions: same model, tokenizer and context (last 200 words) as src/lossy_compute.py
+import torch
+from src.predictors import tok, lm, dev
+
+def token_surprisals(context, target):
+    tgt = tok.encode(" " + target)
+    ids = [tok.bos_token_id] + (tok.encode(" ".join(context)) if context else []) + tgt
+    with torch.no_grad():
+        logp = torch.log_softmax(lm(torch.tensor([ids], device=dev)).logits[0], dim=-1)
+    n = len(ids) - len(tgt)  # position of the first target token
+    return [(tok.convert_ids_to_tokens(t), -logp[n - 1 + j, t].item() / np.log(2)) for j, t in enumerate(tgt)]
+
+rows = []
+for word in ["England,", "boar's"]:
+    w = ns[ns.word == word].iloc[0]  # first occurrence
+    context = ns.loc[(ns.story == w.story) & (ns.zone < w.zone), "word"].tolist()[-200:]
+    parts = token_surprisals(context, word)
+    rows += [(word, t, s) for t, s in parts]
+    rows += [(word, "sum", sum(s for _, s in parts)), (word, "surp_full", w.surp_full)]
+pd.DataFrame(rows, columns=["word", "token", "bits"]).round(2)
+
+# Cell 16
+# Lossy surprisal comes from src/lossy_compute.py: S = 20 memory states, last 20 words, one random generator per story
+COLUMNS = ["surp_lam1", "surp_lam2", "surp_lam4", "surp_lam8", "surp_full"]
+LOSSY = COLUMNS[:-1]
+print("First words of story 1:")
+print(ns.loc[(ns.story == 1) & (ns.zone <= 10), ["word", *COLUMNS]].round(2).to_string(index=False))
+
+pd.DataFrame({
+    "mean (bits)": ns[COLUMNS].mean(),
+    "mean − surp_full": ns[COLUMNS].mean() - ns.surp_full.mean(),
+    "share of words above surp_full": [(ns[c] > ns.surp_full).mean() for c in LOSSY] + [np.nan],
+}).round(3)
+
+# Cell 19
+def read_conllx(path):
+    """One row per token of the UD parse: sentence, position, form, PTB tag, head, relation, story, zone."""
+    rows, sent = [], 0
+    for line in open(path, encoding="utf-8"):
+        cols = line.rstrip("\n").split("\t")
+        if len(cols) < 10:  # blank line between sentences
+            sent += 1
+            continue
+        story, zone = cols[9].removeprefix("TokenId=").split(".")[:2]
+        rows.append((sent, int(cols[0]), cols[1], cols[4], int(cols[6]), cols[7], int(story), int(zone)))
+    return pd.DataFrame(rows, columns=["sent", "idx", "form", "xpos", "head", "rel", "story", "zone"])
+
+
+tokens = read_conllx(DATA / "stories-aligned.conllx")
+
+# Alignment: the tokens of a zone, concatenated, give the RT word (the parse writes quotes as `` ''
+# and brackets as -LRB- -RRB-). Zones are words: none of them is punctuation only.
+spelled = (tokens.groupby(["story", "zone"]).form.agg("".join)
+           .str.replace("``", "'").str.replace("''", "'")
+           .str.replace("-LRB-", "(").str.replace("-RRB-", ")"))
+check = words.set_index(["story", "zone"]).word.to_frame().join(spelled.rename("parse"), how="outer")
+assert check.notna().all().all() and words.word.str.contains(r"[A-Za-z0-9]").all()
+print(f"{len(check):,} zones in both files")
+print("differing spellings:")
+print(check[check.word != check.parse].to_string(), "\n")
+
+# Verbs (VB*) with an nsubj / nsubjpass dependent to their left; nearest subject if several
+subjects = tokens[tokens.rel.isin(["nsubj", "nsubjpass"])]
+verbs = tokens[tokens.xpos.str.startswith("VB")]
+pairs = verbs.merge(subjects, left_on=["sent", "idx"], right_on=["sent", "head"], suffixes=("", "_subj"))
+pairs = pairs[pairs.idx_subj < pairs.idx]
+print(f"verbs with a subject to their left: {len(pairs[['sent', 'idx']].drop_duplicates())}, "
+      f"of which with two subjects: {pairs.duplicated(['sent', 'idx']).sum()}")
+pairs = pairs.sort_values("idx_subj").groupby(["sent", "idx"]).tail(1)
+pairs["distance"] = pairs.zone - pairs.zone_subj - 1  # words in between
+same_zone = pairs[pairs.distance < 0]
+print("subject and verb in the same zone (excluded):", same_zone[["story", "zone", "form_subj", "form"]].values.tolist())
+sites = pairs.loc[pairs.distance >= 0, ["story", "zone", "distance"]]
+assert not sites.duplicated(["story", "zone"]).any()
+
+ns_aoi = ns.merge(sites, on=["story", "zone"], how="left").assign(aoi=lambda d: d.distance.notna().astype(int))
+dist = ns_aoi.loc[ns_aoi.aoi == 1, "distance"].astype(int)
+
+sc = pd.concat(pd.read_csv(DATA / f"StructuralCost_{s}.csv", usecols=["sentID_in_dataset", "dep_length"])
+               for s in ("critical", "control")).drop_duplicates()
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5), sharex=True)
+for ax, values, title in [(axes[0], dist, f"Natural Stories ({len(dist)} verbs)"),
+                          (axes[1], sc.dep_length, f"StructuralCost ({len(sc)} sentences)")]:
+    counts = values.value_counts().sort_index()
+    ax.bar(counts.index, counts.values)
+    ax.axvline(3.5, color="grey", lw=0.8, ls="--")
+    ax.set(title=title, xlabel="subject–verb distance", ylabel="count")
+plt.show()
+
+print(f"distance range: Natural Stories {dist.min()}–{dist.max()}, StructuralCost {sc.dep_length.min()}–{sc.dep_length.max()}")
+
+# Subject–verb distances in three ranges: count and percentage for both datasets
+ranges = pd.DataFrame({
+    name: pd.cut(v, [-1, 0, 3, np.inf], labels=["0", "1–3", "≥ 4"]).value_counts(sort=False)
+    for name, v in [("Natural Stories (verbs)", dist), ("StructuralCost (sentences)", sc.dep_length)]
+}).T
+total = ranges.sum(axis=1)
+columns = [total.rename("total")]
+for r in ranges.columns:
+    columns += [ranges[r], (ranges[r] / total).map("{:.1%}".format).rename("percent")]
+pd.concat(columns, axis=1)
+
+# Cell 22
+ns_prev = add_prev(ns_aoi, "story", COLUMNS)  # surprisals on the previous word
+SURP = [c + suffix for c in COLUMNS for suffix in ("", "_prev")]
+PREDICTORS = ["freq", "length", "freq_prev", "length_prev", *SURP]
+
+ns_verbs = trials.merge(ns_prev.loc[ns_prev.aoi == 1, ["story", "zone", "distance", *SURP]],
+                        on=["story", "zone"], validate="many_to_one")
+ns_verbs["distance"] = ns_verbs.distance.astype(int)
+ns_verbs[PREDICTORS] = (ns_verbs[PREDICTORS] - ns_verbs[PREDICTORS].mean()) / ns_verbs[PREDICTORS].std()
+ns_verbs = ns_verbs[["subject", "item", "story", "zone", "word", "logRT", "distance", *PREDICTORS]]
+assert not ns_verbs.isna().any().any()
+
+ns_verbs.to_csv(RESULTS / "ns_verbs.csv", index=False)
+n_verbs = len(ns_verbs[["story", "zone"]].drop_duplicates())
+print(f"results/ns_verbs.csv: {len(ns_verbs):,} rows, {n_verbs} verbs read by {len(ns_verbs) / n_verbs:.0f} "
+      f"participants on average ({ns_verbs.subject.nunique()} participants in all)")
+ns_verbs.head()
+\end{Verbatim}
+\subsection*{exercise2.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.get_data import DATA, ROOT
+from src.features import sc_words, word_features, add_prev
+
+RESULTS = ROOT / "results"
+
+# Cell 4
+# Verifying the data content
+raw = pd.concat(
+    pd.read_csv(DATA / f"StructuralCost_{s}.csv",
+                usecols=["participantID", "setID", "tag", "sentence_structure", "sentID_in_dataset",
+                         "wordID", "word", "reactionTime", "root_i", "dep_length", "accuracy"])
+    for s in ("critical", "control")
+)
+
+print("Overview of StructuralCost data (critical & control, before screening):")
+print(f"{raw.participantID.nunique()} participants, {raw.sentID_in_dataset.nunique()} sentences, {len(raw):,} rows")
+print(f"RT range: {raw.reactionTime.min()}–{raw.reactionTime.max():,} ms")
+print(f"Comprehension accuracy range: {raw.accuracy.min()}–{raw.accuracy.max()}")
+
+# Cell 6
+rt_out = ~raw.reactionTime.between(100, 3000)
+low_acc = raw.accuracy < 0.7
+sc = raw[~rt_out & ~low_acc]
+
+print("Overview of StructuralCost data (critical & control, after screening):")
+print(f"{sc.participantID.nunique()} participants, {sc.sentID_in_dataset.nunique()} sentences, {len(sc):,} rows")
+print(f"RT range: {sc.reactionTime.min()}–{sc.reactionTime.max():,} ms")
+print(f"Comprehension accuracy range: {sc.accuracy.min()}–{sc.accuracy.max()}")
+
+# Cell 8
+# One row per word (sentence × position): word-level predictors and their values on the previous word
+words = sc_words(raw)
+words = add_prev(words.join(word_features(words.word)[["freq", "length"]]), "sentence", ["freq", "length"])
+
+# One row per sentence: item set, condition and subject–verb distance
+# Critical items (60 sets of 6 sentences): Baseline to 2×ORC; their PP condition is labelled "control" in the data.
+# Control items (30 sets of 3 sentences): PP0, PP4, PP9.
+CONDITIONS = {"baseline-1": "Baseline", "control": "PP", "standard-subject": "SRC", "standard-object": "ORC",
+              "nested-subject": "2×SRC", "nested-object": "2×ORC",
+              "baseline-2": "PP0", "pp-short": "PP4", "pp-long": "PP9"}
+sentences = (raw.drop_duplicates("sentID_in_dataset")
+             .assign(item=lambda d: d.tag.str.replace("-", "") + "_" + d.setID.astype(str),
+                     condition=lambda d: d.sentence_structure.map(CONDITIONS))
+             .rename(columns={"sentID_in_dataset": "sentence", "dep_length": "distance"})
+             [["sentence", "item", "condition", "distance", "root_i"]])
+
+print(f"{len(words):,} words in {words.sentence.nunique()} sentences")
+print("unknown to wordfreq (freq = 0):", words.loc[words.freq == 0, "word"].unique().tolist())
+print(sentences.groupby("condition").agg(sentences=("sentence", "size"), distance=("distance", "unique"))
+      .reindex(CONDITIONS.values()).to_string())
+words.head()
+
+# Cell 9
+# Trial-level table: one row per participant × word, with the word-level predictors
+trials = (sc.rename(columns={"participantID": "subject", "sentID_in_dataset": "sentence", "wordID": "position"})
+          .assign(logRT=lambda d: np.log(d.reactionTime))
+          .drop(columns="word")
+          .merge(words, on=["sentence", "position"], validate="many_to_one")
+          .merge(sentences[["sentence", "item", "condition"]], on="sentence", validate="many_to_one"))
+trials = trials[["subject", "item", "sentence", "position", "word", "logRT", "condition",
+                 "freq", "length", "freq_prev", "length_prev"]]
+
+print(f"{len(trials):,} trials")
+trials.head()
+
+# Cell 12
+# Surprisals come from src/lossy_compute.py: main verb and previous word of each sentence, context = the
+# preceding words of the same sentence; lossy: S = 20 memory states, one random generator per sentence
+COLUMNS = ["surp_lam1", "surp_lam2", "surp_lam4", "surp_lam8", "surp_full"]
+surp = pd.read_csv(RESULTS / "sc_surprisal.csv")
+surp = surp.merge(words[["sentence", "position", "word"]], on=["sentence", "position", "word"], validate="one_to_one")
+surp = add_prev(surp.sort_values(["sentence", "position"]), "sentence", COLUMNS)  # surprisals on the previous word
+verbs = surp.merge(sentences, on="sentence").query("position == root_i")
+
+# Example: the main verbs (in brackets) of the six sentences of one item set
+example = verbs[verbs.item == "exp1_1"].sort_values("distance")
+text = words.groupby("sentence").word.agg(list)
+example = example.assign(
+    sentence_text=[" ".join(text[s][:p]) + " [" + text[s][p] + "]" for s, p in zip(example.sentence, example.position)])
+with pd.option_context("display.max_colwidth", None):
+    display(example[["condition", "sentence_text", *COLUMNS]].round(2))
+
+# Cell 15
+# Control items: mean surprisal of the main verb over the 30 sentences of PP0, PP4 and PP9
+control = verbs[verbs.condition.isin(["PP0", "PP4", "PP9"])].groupby("distance")[COLUMNS].mean()
+
+fig, ax = plt.subplots(figsize=(6, 3.5))
+for c in COLUMNS:
+    ax.plot(control.index, control[c], marker="o", label=c, color="black" if c == "surp_full" else None)
+ax.set(xlabel="subject–verb distance (words)", ylabel="mean surprisal of the main verb (bits)", xticks=[0, 4, 9])
+ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+plt.show()
+
+control.T.assign(**{"PP4 − PP0": control.loc[4] - control.loc[0], "PP9 − PP0": control.loc[9] - control.loc[0]}).round(2)
+
+# Cell 18
+# Critical items: mean surprisal of the main verb per condition (60 sentences each), and the two contrasts
+critical = verbs.groupby("condition")[COLUMNS].mean().T
+critical[["SRC", "2×SRC", "ORC", "2×ORC"]].assign(
+    **{"2×SRC − SRC": critical["2×SRC"] - critical["SRC"], "2×ORC − ORC": critical["2×ORC"] - critical["ORC"]}
+).round(2)
+
+# Cell 21
+SURP = [c + suffix for c in COLUMNS for suffix in ("", "_prev")]
+PREDICTORS = ["freq", "length", "freq_prev", "length_prev", *SURP]
+
+sc_verbs = trials.merge(verbs[["sentence", "position", "distance", *SURP]],
+                        on=["sentence", "position"], validate="many_to_one")
+sc_verbs[PREDICTORS] = (sc_verbs[PREDICTORS] - sc_verbs[PREDICTORS].mean()) / sc_verbs[PREDICTORS].std()
+sc_verbs = sc_verbs[["subject", "item", "sentence", "position", "word", "logRT", "condition", "distance", *PREDICTORS]]
+assert not sc_verbs.isna().any().any()
+
+sc_verbs.to_csv(RESULTS / "sc_verbs.csv", index=False)
+print(f"results/sc_verbs.csv: {len(sc_verbs):,} rows, {sc_verbs.sentence.nunique()} sentences in "
+      f"{sc_verbs.item.nunique()} item sets, read by {sc_verbs.subject.nunique()} participants")
+print(sc_verbs.condition.value_counts().reindex(CONDITIONS.values()).to_string())
+sc_verbs.head()
+\end{Verbatim}
+\subsection*{exercise3.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.get_data import ROOT
+
+RESULTS = ROOT / "results"
+
+# Cell 4
+%%script Rscript -
+setwd("results")
+library(lme4)
+d <- read.csv("ns_verbs.csv")
+
+m0 <- lmer(logRT ~ freq + length + freq_prev + length_prev +
+               (1 | subject) + (1 | item), data = d, REML = FALSE)
+m_dist <- update(m0, . ~ . + distance)
+m_full <- update(m0, . ~ . + surp_full + surp_full_prev)
+m_lam1 <- update(m0, . ~ . + surp_lam1 + surp_lam1_prev)
+m_lam2 <- update(m0, . ~ . + surp_lam2 + surp_lam2_prev)
+m_lam4 <- update(m0, . ~ . + surp_lam4 + surp_lam4_prev)
+m_lam8 <- update(m0, . ~ . + surp_lam8 + surp_lam8_prev)
+
+anova(m0, m_dist) # likelihood ratio test for distance
+fixef(m_dist)["distance"] # coefficient of distance
+
+ll <- c(base = logLik(m0), full = logLik(m_full), lam1 = logLik(m_lam1),
+        lam2 = logLik(m_lam2), lam4 = logLik(m_lam4), lam8 = logLik(m_lam8))
+write.csv(data.frame(model = names(ll), loglik = ll, n = nrow(d)),
+          "ns_loglik.csv", row.names = FALSE)
+
+# Cell 7
+LAMBDAS = [1, 2, 4, 8]
+ll = pd.read_csv(RESULTS / "ns_loglik.csv", index_col="model")
+ll["dloglik"] = (ll.loglik - ll.loglik["base"]) / ll.n * 1e3  # per observation, ×10⁻³
+
+fig, ax = plt.subplots(figsize=(5, 3.5))
+ax.plot(LAMBDAS, ll.dloglik[[f"lam{lam}" for lam in LAMBDAS]], marker="o", label="lossy surprisal")
+ax.axhline(ll.dloglik["full"], color="black", ls="--", label="full surprisal (λ = ∞)")
+ax.set_xscale("log", base=2)
+ax.set_xticks(LAMBDAS, labels=LAMBDAS)
+ax.set(xlabel="λ", ylabel="ΔlogLik per observation (×10⁻³)")
+ax.legend()
+plt.show()
+
+ll.rename(columns={"dloglik": "ΔlogLik (×10⁻³)"}).round(3)
+\end{Verbatim}
+\subsection*{exercise4.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.get_data import ROOT
+
+RESULTS = ROOT / "results"
+
+# Cell 4
+%%script Rscript -
+setwd("results")
+library(lme4)
+d <- read.csv("sc_verbs.csv")
+
+m0 <- lmer(logRT ~ freq + length + freq_prev + length_prev +
+               (1 | subject) + (1 | item), data = d, REML = FALSE)
+m_dist <- update(m0, . ~ . + distance)
+m_full <- update(m0, . ~ . + surp_full + surp_full_prev)
+m_lam1 <- update(m0, . ~ . + surp_lam1 + surp_lam1_prev)
+m_lam2 <- update(m0, . ~ . + surp_lam2 + surp_lam2_prev)
+m_lam4 <- update(m0, . ~ . + surp_lam4 + surp_lam4_prev)
+m_lam8 <- update(m0, . ~ . + surp_lam8 + surp_lam8_prev)
+
+anova(m0, m_dist) # likelihood ratio test for distance
+fixef(m_dist)["distance"] # coefficient of distance
+
+ll <- c(base = logLik(m0), full = logLik(m_full), lam1 = logLik(m_lam1),
+        lam2 = logLik(m_lam2), lam4 = logLik(m_lam4), lam8 = logLik(m_lam8))
+write.csv(data.frame(model = names(ll), loglik = ll, n = nrow(d)),
+          "sc_loglik.csv", row.names = FALSE)
+
+# Cell 7
+LAMBDAS = [1, 2, 4, 8]
+
+def read_loglik(name):
+    """Log-likelihoods of results/<name>, with dloglik = ΔlogLik per observation over the baseline, ×10⁻³."""
+    ll = pd.read_csv(RESULTS / name, index_col="model")
+    ll["dloglik"] = (ll.loglik - ll.loglik["base"]) / ll.n * 1e3
+    return ll
+
+def plot_fit(ax, ll, title):
+    ax.plot(LAMBDAS, ll.dloglik[[f"lam{lam}" for lam in LAMBDAS]], marker="o", label="lossy surprisal")
+    ax.axhline(ll.dloglik["full"], color="black", ls="--", label="full (up to 200 words)")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(LAMBDAS, labels=LAMBDAS)
+    ax.set(title=title, xlabel="λ", ylabel="ΔlogLik per observation (×10⁻³)")
+    ax.legend()
+
+sc_ll = read_loglik("sc_loglik.csv")
+fig, ax = plt.subplots(figsize=(5, 3.5))
+plot_fit(ax, sc_ll, "StructuralCost")
+plt.show()
+
+sc_ll.rename(columns={"dloglik": "ΔlogLik (×10⁻³)"}).round(3)
+
+# Cell 10
+%%script Rscript -
+setwd("results")
+library(lme4)
+d <- read.csv("sc_verbs.csv")
+
+m0 <- lmer(logRT ~ freq + length + freq_prev + length_prev +
+               (1 | subject) + (1 | item), data = d, REML = FALSE)
+m_dist <- update(m0, . ~ . + distance)
+
+m_dist_full <- update(m_dist, . ~ . + surp_full + surp_full_prev)
+m_dist_lam <- update(m_dist, . ~ . + surp_lam8 + surp_lam8_prev)
+fixef(m_dist)["distance"]
+fixef(m_dist_full)["distance"]
+fixef(m_dist_lam)["distance"]
+
+# Cell 13
+%%script Rscript -
+setwd("results")
+library(lme4)
+d <- read.csv("sc_verbs.csv")
+
+m0 <- lmer(logRT ~ freq + length + freq_prev + length_prev +
+               (1 | subject) + (1 | item), data = d, REML = FALSE)
+
+d$condition <- relevel(factor(d$condition), ref = "Baseline")
+m_cond <- update(m0, . ~ . + condition)
+m_cond_lam <- update(m_cond, . ~ . + surp_lam8 + surp_lam8_prev)
+fixef(m_cond)
+fixef(m_cond_lam)
+
+# Adding the coefficients side by side for a clearer view
+cond <- grep("^condition", names(fixef(m_cond)), value = TRUE)
+round(cbind(m_cond = fixef(m_cond)[cond], m_cond_lam = fixef(m_cond_lam)[cond]), 3)
+
+# Cell 16
+ns_ll = read_loglik("ns_loglik.csv")
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+plot_fit(axes[0], ns_ll, "Natural Stories")
+plot_fit(axes[1], sc_ll, "StructuralCost")
+plt.show()
+
+pd.DataFrame({"Natural Stories": ns_ll.dloglik, "StructuralCost": sc_ll.dloglik}).drop("base").round(3)
+
+# Cell 19
+%%script Rscript -
+setwd("results")
+library(lme4)
+
+# Gain in log-likelihood per observation over the baseline, for each surprisal column of `new`.
+# `new` has one row per word: two columns that identify the word, then the surprisals.
+gains <- function(d, new, set) {
+  keys <- names(new)[1:2]
+  m0 <- lmer(logRT ~ freq + length + freq_prev + length_prev +
+                 (1 | subject) + (1 | item), data = d, REML = FALSE)
+  stopifnot(!anyDuplicated(new[keys]))
+  word <- match(paste(d[[keys[1]]], d[[keys[2]]]), paste(new[[1]], new[[2]]))
+  prev <- match(paste(d[[keys[1]]], d[[keys[2]]] - 1), paste(new[[1]], new[[2]]))
+  stopifnot(!anyNA(word), !anyNA(prev))
+  columns <- names(new)[-(1:2)]
+  gain <- sapply(columns, function(column) {
+    d$surp <- as.numeric(scale(new[[column]][word]))
+    d$surp_prev <- as.numeric(scale(new[[column]][prev]))
+    as.numeric(logLik(update(m0, . ~ . + surp + surp_prev, data = d)) - logLik(m0)) / nrow(d)
+  })
+  data.frame(set = set, model = sub("surp_", "", columns), dloglik = gain)
+}
+
+ns <- read.csv("ns_verbs.csv")
+sc <- read.csv("sc_verbs.csv")
+out <- gains(ns, read.csv("checks/ns_windows.csv"), "ns windows")
+for (r in 0:9) {
+  out <- rbind(out,
+    gains(ns, read.csv(sprintf("checks/ns_run%d.csv", r)), paste("ns run", r)),
+    gains(sc, read.csv(sprintf("checks/sc_run%d.csv", r)), paste("sc run", r)))
+}
+write.csv(out, "checks_loglik.csv", row.names = FALSE)
+
+# Cell 20
+checks = pd.read_csv(RESULTS / "checks_loglik.csv")
+checks["gain"] = checks.dloglik * 1e3  # ΔlogLik per observation (×10⁻³)
+
+rows = {}
+for name, prefix in [("Natural Stories", "ns run"), ("StructuralCost", "sc run")]:
+    runs = checks[checks["set"].str.startswith(prefix)].pivot(index="set", columns="model", values="gain")
+    rows[name, "mean gain"] = runs.mean()
+    rows[name, "times best"] = runs.idxmax(axis=1).value_counts().reindex(runs.columns, fill_value=0)
+pd.DataFrame(rows).round(3)
+
+# Cell 23
+window = checks[checks["set"] == "ns windows"].set_index("model").gain
+pd.DataFrame({"20 words": [window["lam8_20"], window["none_20"]],
+              "200 words": [window["lam8_200"], ns_ll.dloglik["full"]]},
+             index=["λ = 8", "no forgetting"]).round(3)
+\end{Verbatim}
+\subsection*{exerciseA.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from src.get_data import DATA, ROOT
+from src.features import ns_words, sc_words
+
+RESULTS = ROOT / "results"
+
+# Cell 4
+# Surprisal of single memory samples, from src/samples_compute.py: 200 words drawn among those with at least
+# 20 preceding words in their story (zone > 20); for λ = 2 and 8, S = 10, 50 and 200 independent samples per word
+samples = pd.read_csv(RESULTS / "samples_ns.csv")
+per_word = (samples.groupby(["story", "zone", "word", "lam", "S"]).surprisal
+            .agg(mean="mean", sd="std").reset_index()
+            .assign(se=lambda d: d.sd / np.sqrt(d.S)))
+se = per_word.pivot_table(index="S", columns="lam", values="se")  # mean over the 200 words
+
+fig, ax = plt.subplots(figsize=(5, 3.5))
+for lam in se.columns:
+    ax.plot(se.index, se[lam], marker="o", label=f"λ = {lam}")
+ax.plot(se.index, se.iloc[0].max() * np.sqrt(se.index[0] / se.index), color="grey", ls=":", label="∝ 1/√S")
+ax.set(xscale="log", yscale="log", xlabel="S", ylabel="mean standard error (bits)")
+ax.set_xticks(se.index, labels=se.index)
+ax.set_yticks([0.2, 0.5, 1], labels=["0.2", "0.5", "1"])
+ax.minorticks_off()
+ax.legend()
+plt.show()
+
+se.round(3)
+
+# Cell 5
+# Words with the largest standard deviation over their 200 samples, with the 5 preceding words,
+# and their mean surprisal over the samples where the previous word is kept or erased
+rt = pd.read_csv(DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
+text = ns_words(rt).groupby("story").word.agg(list)
+by_word = samples[samples.S == 200].groupby(["story", "zone", "lam"]).surprisal
+
+def split_by_previous(row):
+    """Redraw the memory states with the seed and order of samples_compute.py, then split the 200 samples."""
+    rng = np.random.default_rng([row.story, row.zone])
+    draws = {(lam, S): rng.random((S, 20)) for lam in (2, 8) for S in (10, 50, 200)}
+    kept = draws[row.lam, 200][:, -1] < np.exp(-1 / row.lam)  # last column: previous word, d = 1
+    surp = by_word.get_group((row.story, row.zone, row.lam)).to_numpy()
+    return pd.Series({"mean kept": surp[kept].mean(), "mean erased": surp[~kept].mean()})
+
+top = (per_word[per_word.S == 200].sort_values(["lam", "sd"], ascending=[True, False]).groupby("lam").head(8)
+       .assign(context=lambda d: [" ".join(text[s][z - 6:z - 1]) for s, z in zip(d.story, d.zone)]))
+top = top.join(top.apply(split_by_previous, axis=1))
+top[["lam", "context", "word", "sd", "mean", "mean kept", "mean erased"]].round(2)
+
+# Cell 8
+# Critical item set 1: PP (distance 4) and 2×ORC (distance 9), main verb
+from src.predictors import sample_memory, surprisal_batch
+
+def sample_memory_given(context, lam, rng, r, kept):
+    """sample_memory with the fate of context word r fixed (kept or erased); the context is within D = 20 words."""
+    d = np.arange(len(context), 0, -1)
+    keep = rng.random(len(context)) < np.exp(-d / lam)
+    keep[r] = kept
+    return [w for w, k in zip(context, keep) if k]
+
+S = 200
+cols = ["sentID_in_dataset", "wordID", "word", "root_i", "nsubj_i", "setID", "sentence_structure"]
+raw = pd.read_csv(DATA / "StructuralCost_critical.csv", usecols=cols)
+item = raw[(raw.setID == 1) & raw.sentence_structure.isin(["control", "nested-object"])]
+text = sc_words(item).groupby("sentence").word.agg(list)
+
+rows = []
+for (sentence, structure, r, root), _ in item.groupby(["sentID_in_dataset", "sentence_structure", "nsubj_i", "root_i"]):
+    condition = {"control": "PP", "nested-object": "2×ORC"}[structure]
+    print(f"{condition}: {' '.join(text[sentence])}")
+    context, verb = text[sentence][:root], text[sentence][root]
+    assert len(context) <= 20
+    for lam in (2, 8):
+        rng = np.random.default_rng([sentence, lam])
+        rho = np.exp(-(root - r) / lam)
+        plain = surprisal_batch([sample_memory(context, lam, rng) for _ in range(S)], verb)
+        kept = surprisal_batch([sample_memory_given(context, lam, rng, r, True) for _ in range(S // 2)], verb)
+        erased = surprisal_batch([sample_memory_given(context, lam, rng, r, False) for _ in range(S // 2)], verb)
+        rows.append({
+            "condition": condition, "λ": lam, "d": root - r, "ρ(d)": rho,
+            "surp_kept": kept.mean(), "surp_erased": erased.mean(),
+            "surp_plain": plain.mean(), "plain SE": plain.std(ddof=1) / np.sqrt(S),
+            "surp_stratified": rho * kept.mean() + (1 - rho) * erased.mean(),
+            "stratified SE": np.sqrt((rho**2 * kept.var(ddof=1) + (1 - rho)**2 * erased.var(ddof=1)) / (S // 2)),
+        })
+fit = pd.DataFrame(rows)
+fit["SE change (%)"] = (100 * (fit["stratified SE"] / fit["plain SE"] - 1)).round(1)
+fit.round(3)
+
+# Cell 10
+# Does the gain grow with the difference between the two means? PP sentences of the 60 critical sets at λ = 8,
+# where d = 5 and ρ(d) = 0.54 for all. The main verb has exactly 6 words before it, so all the memory states
+# (2^6 = 64) are enumerated with their probabilities, which gives the standard errors without sampling noise
+from itertools import product
+
+def mean_var(x, p):
+    m = np.average(x, weights=p)
+    return m, np.average((x - m)**2, weights=p)
+
+lam = 8
+pp = raw[raw.sentence_structure == "control"]
+pp_text = sc_words(pp).groupby("sentence").word.agg(list)
+rows = []
+for sentence, r, root in pp[["sentID_in_dataset", "nsubj_i", "root_i"]].drop_duplicates().itertuples(index=False):
+    context, verb = pp_text[sentence][:root], pp_text[sentence][root]
+    p_keep = np.exp(-np.arange(root, 0, -1) / lam)
+    states = np.array(list(product([True, False], repeat=root)))
+    p = np.where(states, p_keep, 1 - p_keep).prod(axis=1)
+    surp = surprisal_batch([[w for w, k in zip(context, state) if k] for state in states], verb)
+    kept, rho = states[:, r], p_keep[r]
+    (m_kept, v_kept), (m_erased, v_erased) = mean_var(surp[kept], p[kept]), mean_var(surp[~kept], p[~kept])
+    ratio = np.sqrt(2 * (rho**2 * v_kept + (1 - rho)**2 * v_erased) / mean_var(surp, p)[1])  # S cancels out
+    rows.append({"difference": abs(m_erased - m_kept), "SE change (%)": 100 * (ratio - 1)})
+gain = pd.DataFrame(rows)
+
+x, y = gain["difference"], gain["SE change (%)"]
+slope, intercept = np.polyfit(x, y, 1)
+
+plt.figure(figsize=(5.5, 3.8))
+plt.scatter(x, y, alpha=0.7)
+plt.axline((0, intercept), slope=slope, color="C1")
+plt.xlabel("difference between surp_kept and surp_erased (bits)")
+plt.ylabel("SE change (%)")
+plt.title("PP sentences at λ = 8, ρ(d) = 0.54")
+plt.show()
+
+print(f"smaller SE in {(y < 0).sum()} of {len(gain)} sentences, Spearman correlation {x.rank().corr(y.rank()):.2f}")
+\end{Verbatim}
+\subsection*{colab\_checks.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+!git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
+%cd Lossy-context-surprisal
+!pip install -q wordfreq
+!nvidia-smi -L
+
+# Cell 3
+OUT = "results"
+
+# Optional: write to Google Drive, so that finished files survive a disconnect.
+# After a disconnect, add --resume to the next cell (only with Drive) and run all cells again: finished files are skipped.
+# from google.colab import drive
+# drive.mount("/content/drive")
+# OUT = "/content/drive/MyDrive/Lossy-context-surprisal/results"
+
+# Cell 4
+!python src/checks_compute.py --out {OUT}
+
+# Cell 5
+import shutil
+from google.colab import files
+
+shutil.make_archive("checks", "zip", OUT, "checks")
+files.download("checks.zip")
+\end{Verbatim}
+\subsection*{colab\_lossy.ipynb}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+# Cell 2
+!git clone https://github.com/LeningradCowboys/Lossy-context-surprisal.git
+%cd Lossy-context-surprisal
+!pip install -q wordfreq
+!nvidia-smi -L
+
+# Cell 3
+OUT = "results"
+
+# Optional: write to Google Drive, so that finished files survive a disconnect.
+# After a disconnect, add --resume to the next cell (only with Drive) and run all cells again: finished files are skipped.
+# from google.colab import drive
+# drive.mount("/content/drive")
+# OUT = "/content/drive/MyDrive/Lossy-context-surprisal/results"
+
+# Cell 4
+!python src/lossy_compute.py --out {OUT}
+
+# Cell 5
+import shutil
+from google.colab import files
+
+shutil.make_archive("results", "zip", OUT)
+files.download("results.zip")
+\end{Verbatim}
+\subsection*{src/checks\_compute.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Compute the GPT-2 surprisals of the two additional checks of exercise 4 into results/checks/.
+
+Check 1, ns_run0.csv to ns_run9.csv and sc_run0.csv to sc_run9.csv: lossy surprisal as in
+lossy_compute.py, in 10 new runs with other memory samples.
+Check 2, ns_windows.csv: Natural Stories with a context of 20 or 200 words, with lambda = 8 and
+without forgetting. The same words are forgotten among the last 20 in both contexts. Full
+surprisal (200 words without forgetting) is already in results/ns/.
+
+Only the words used in the regressions are computed: each verb and the word before it. The
+Natural Stories verbs are read from results/ns_verbs.csv, written by exercise1.ipynb.
+Each value has its own random generator, so any of them can be recomputed alone with the same
+memory samples. Existing output files are overwritten, or skipped with --resume.
+"""
+import argparse
+import hashlib
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import get_data
+from features import ns_words, sc_words
+from lossy_compute import LAMBDAS, ROOT, write
+from predictors import full_surprisal, lossy_surprisal, surprisal_batch
+
+RUNS = 10
+S = 20
+
+
+def generator(*key):
+    """Random generator that depends only on key, for example ("ns", story, zone, lambda, run)."""
+    digest = hashlib.sha256("|".join(map(str, key)).encode()).digest()
+    return np.random.default_rng(int.from_bytes(digest[:8], "big"))
+
+
+def ns_targets():
+    """((story, zone), context, word) for each Natural Stories verb and the word before it."""
+    rt = pd.read_csv(get_data.DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
+    text = ns_words(rt).groupby("story").word.agg(list)
+    verbs = pd.read_csv(ROOT / "results" / "ns_verbs.csv", usecols=["story", "zone"]).drop_duplicates()
+    zones = sorted({(story, zone - k) for story, zone in verbs.itertuples(index=False) for k in (0, 1)})
+    return [((story, zone), text[story][:zone - 1], text[story][zone - 1]) for story, zone in zones]
+
+
+def sc_targets():
+    """((sentence, position), context, word) for each StructuralCost main verb and the word before it."""
+    cols = ["sentID_in_dataset", "wordID", "word", "root_i"]
+    sc = pd.concat(pd.read_csv(get_data.DATA / f"StructuralCost_{split}.csv", usecols=cols)
+                   for split in ("critical", "control"))
+    targets = []
+    for sentence, w in sc_words(sc).groupby("sentence"):
+        seq, root = w["word"].tolist(), w["root_i"].iloc[0]
+        targets += [((sentence, pos), seq[:pos], seq[pos]) for pos in (root - 1, root)]
+    return targets
+
+
+def run_row(name, run, key, context, word):
+    """Lossy surprisal for each lambda in one run."""
+    return [*key] + [lossy_surprisal(context, word, lam, generator(name, *key, lam, run), S=S) for lam in LAMBDAS]
+
+
+def window_row(key, context, word, lam=8):
+    """Surprisal with lambda = 8 given 200 and 20 words, then given 20 words without forgetting."""
+    ctx = context[-200:]
+    d = np.arange(len(ctx), 0, -1)
+    keep = generator("ns200", *key, lam, 0).random((S, len(ctx))) < np.exp(-d / lam)
+    return [*key] + [
+        surprisal_batch([[w for w, k in zip(ctx[-D:], state[-D:]) if k] for state in keep], word).mean()
+        for D in (200, 20)
+    ] + [full_surprisal(context, word, W=20)]
+
+
+def compute(dest, columns, row, targets, resume):
+    """Write row(key, context, word) for each target into dest."""
+    if resume and dest.exists():
+        print(f"skip  {dest.name}")
+        return
+    start = time.perf_counter()
+    write(pd.DataFrame([row(*target) for target in targets], columns=columns), dest)
+    print(f"done  {dest.name}: {len(targets)} words, {time.perf_counter() - start:.0f} s", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=ROOT / "results", help="output directory (default: results/)")
+    parser.add_argument("--resume", action="store_true", help="skip the output files that already exist")
+    args = parser.parse_args()
+
+    get_data.main()
+    out = args.out / "checks"
+    out.mkdir(parents=True, exist_ok=True)
+    ns, sc = ns_targets(), sc_targets()
+    lossy = [f"surp_lam{lam}" for lam in LAMBDAS]
+    compute(out / "ns_windows.csv", ["story", "zone", "surp_lam8_200", "surp_lam8_20", "surp_none_20"],
+            window_row, ns, args.resume)
+    for run in range(RUNS):
+        compute(out / f"sc_run{run}.csv", ["sentence", "position", *lossy],
+                lambda *target: run_row("sc", run, *target), sc, args.resume)
+        compute(out / f"ns_run{run}.csv", ["story", "zone", *lossy],
+                lambda *target: run_row("ns", run, *target), ns, args.resume)
+
+
+if __name__ == "__main__":
+    main()
+\end{Verbatim}
+\subsection*{src/features.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Word tables and word-level predictors shared by lossy_compute.py and the exercise notebooks.
+
+The word tables define the keys on which results/ is joined back to the reading times:
+(story, zone) for Natural Stories, (sentence, position) for StructuralCost.
+"""
+import string
+
+import pandas as pd
+from wordfreq import zipf_frequency
+
+PUNCT = string.punctuation  # both datasets only use ASCII punctuation
+
+
+def ns_words(rt):
+    """One row per word of Natural Stories (story, zone, word) in reading order, from processed_RTs.tsv."""
+    words = (rt[["item", "zone", "word"]].drop_duplicates()
+             .rename(columns={"item": "story"})
+             .sort_values(["story", "zone"], ignore_index=True))
+    assert not words.duplicated(["story", "zone"]).any(), "a zone with two different words"
+    return words
+
+
+def sc_words(sc):
+    """One row per word of the StructuralCost sentences (sentence, position, word, root_i) in reading order."""
+    words = (sc[["sentID_in_dataset", "wordID", "word", "root_i"]].drop_duplicates()
+             .rename(columns={"sentID_in_dataset": "sentence", "wordID": "position"})
+             .sort_values(["sentence", "position"], ignore_index=True))
+    assert not words.duplicated(["sentence", "position"]).any(), "a position with two different words"
+    return words
+
+
+def word_features(words):
+    """item, freq and length of each word, with punctuation stripped at both ends.
+
+    Inner apostrophes and hyphens are kept ("Don't", "boar's", "long-bearded").
+    item: lowercased form; freq: Zipf frequency from wordfreq (0 if the word is unknown).
+    """
+    stripped = words.str.strip(PUNCT)
+    return pd.DataFrame(
+        {
+            "item": stripped.str.lower(),
+            "freq": stripped.map(lambda w: zipf_frequency(w, "en")),
+            "length": stripped.str.len(),
+        },
+        index=words.index,
+    )
+
+
+def add_prev(words, group, cols):
+    """Add <col>_prev: the value on the previous word of the same group.
+
+    words must be sorted in reading order within each group (story or sentence);
+    the first word of a group gets NaN.
+    """
+    return words.join(words.groupby(group)[cols].shift(1).add_suffix("_prev"))
+\end{Verbatim}
+\subsection*{src/get\_data.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Download the Natural Stories and StructuralCost files into data/ (skips files already there)."""
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+
+NS_COMMIT = "4700daad696e942f5aba23c957a7423d0de66612"  # languageMIT/naturalstories, 2025-05-14
+NS_RAW = f"https://raw.githubusercontent.com/languageMIT/naturalstories/{NS_COMMIT}"
+SC_DOI = "10.34847/nkl.7c467lyv"
+SC_API = f"https://api.nakala.fr/data/{SC_DOI}"
+
+FILES = {
+    "processed_RTs.tsv": f"{NS_RAW}/naturalstories_RTS/processed_RTs.tsv",
+    "stories-aligned.conllx": f"{NS_RAW}/parses/ud/stories-aligned.conllx",
+    "StructuralCost_critical.csv": f"{SC_API}/1dac5f365b582be4b8c8a676a05e31bf7a65d461",
+    "StructuralCost_control.csv": f"{SC_API}/62073c6fe97d38ba2b568ea1a67272649b77f97a",
+}
+
+
+def main():
+    DATA.mkdir(exist_ok=True)
+    for name, url in FILES.items():
+        dest = DATA / name
+        if dest.exists():
+            continue
+        print(f"download data/{name}")
+        tmp = dest.with_name(name + ".part")  # an interrupted download leaves no file named like the real one
+        urllib.request.urlretrieve(url, tmp)
+        tmp.replace(dest)
+
+
+if __name__ == "__main__":
+    main()
+\end{Verbatim}
+\subsection*{src/lossy\_compute.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Compute full and lossy GPT-2 surprisal for Natural Stories and StructuralCost into results/.
+
+Natural Stories: every word, the context restarting at each story. One CSV per story, written
+only when the story is complete, so that a run interrupted and restarted with --resume goes on at
+the first missing story.
+StructuralCost: the main verb and the word before it, in each of the 450 sentences.
+Each story and each sentence has its own random generator, seeded with its id, so any of them
+can be recomputed alone with the same memory samples. Existing output files are overwritten,
+or skipped with --resume.
+"""
+import argparse
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import get_data
+from features import ns_words, sc_words
+from predictors import full_surprisal, lossy_surprisal
+
+ROOT = Path(__file__).resolve().parents[1]
+LAMBDAS = [1, 2, 4, 8]
+COLUMNS = ["surp_full"] + [f"surp_lam{lam}" for lam in LAMBDAS]
+
+
+def surprisals(context, target, rng):
+    """Full surprisal, then lossy surprisal for each lambda (order of COLUMNS)."""
+    return [full_surprisal(context, target)] + [
+        lossy_surprisal(context, target, lam, rng) for lam in LAMBDAS
+    ]
+
+
+def write(df, dest):
+    tmp = dest.with_name(dest.name + ".part")
+    df.to_csv(tmp, index=False)
+    tmp.replace(dest)
+
+
+def compute_ns(out, stories, resume):
+    out.mkdir(parents=True, exist_ok=True)
+    rt = pd.read_csv(get_data.DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
+    for story, w in ns_words(rt).groupby("story"):
+        if stories and story not in stories:
+            continue
+        dest = out / f"story{story}.csv"
+        if resume and dest.exists():
+            print(f"skip  ns/{dest.name}")
+            continue
+        start = time.perf_counter()
+        rng = np.random.default_rng(story)
+        seq = w["word"].tolist()
+        w = w.copy()
+        w[COLUMNS] = [surprisals(seq[:i], word, rng) for i, word in enumerate(seq)]
+        write(w, dest)
+        print(f"done  ns/{dest.name}: {len(seq)} words, {time.perf_counter() - start:.0f} s")
+
+
+def compute_sc(out, resume):
+    dest = out / "sc_surprisal.csv"
+    if resume and dest.exists():
+        print(f"skip  {dest.name}")
+        return
+    out.mkdir(parents=True, exist_ok=True)
+    start = time.perf_counter()
+    cols = ["sentID_in_dataset", "wordID", "word", "root_i"]
+    sc = pd.concat(pd.read_csv(get_data.DATA / f"StructuralCost_{split}.csv", usecols=cols)
+                   for split in ("critical", "control"))
+    rows = []
+    for sentence, w in sc_words(sc).groupby("sentence"):
+        assert w["position"].tolist() == list(range(len(w))), f"sentence {sentence} has gaps"
+        root = w["root_i"].iloc[0]
+        seq = w["word"].tolist()
+        rng = np.random.default_rng(sentence)
+        for pos in (root - 1, root):
+            rows.append([sentence, pos, seq[pos], *surprisals(seq[:pos], seq[pos], rng)])
+    write(pd.DataFrame(rows, columns=["sentence", "position", "word", *COLUMNS]), dest)
+    print(f"done  {dest.name}: {len(rows)} words, {time.perf_counter() - start:.0f} s")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dataset", choices=["ns", "sc", "all"], default="all")
+    parser.add_argument("--stories", type=int, nargs="+", help="Natural Stories stories to compute (default: all)")
+    parser.add_argument("--out", type=Path, default=ROOT / "results", help="output directory (default: results/)")
+    parser.add_argument("--resume", action="store_true", help="skip the output files that already exist")
+    args = parser.parse_args()
+
+    get_data.main()
+    if args.dataset in ("ns", "all"):
+        compute_ns(args.out / "ns", args.stories, args.resume)
+    if args.dataset in ("sc", "all"):
+        compute_sc(args.out, args.resume)
+
+
+if __name__ == "__main__":
+    main()
+\end{Verbatim}
+\subsection*{src/predictors.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+import numpy as np, torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+dev = "cuda" if torch.cuda.is_available() else "cpu"
+tok = AutoTokenizer.from_pretrained("gpt2")
+lm = AutoModelForCausalLM.from_pretrained("gpt2").to(dev).eval()
+
+def surprisal_batch(contexts, target):
+    """-log2 P(target | context) in bits for each context (a list of words)."""
+    tgt = tok.encode(" " + target)
+    seqs = [[tok.bos_token_id] + (tok.encode(" ".join(c)) if c else []) + tgt
+            for c in contexts]
+    lens = torch.tensor([len(s) for s in seqs])
+    ids = torch.full((len(seqs), int(lens.max())), tok.eos_token_id)
+    for b, s in enumerate(seqs):
+        ids[b, :len(s)] = torch.tensor(s)
+    mask = (torch.arange(ids.shape[1])[None, :] < lens[:, None]).long()
+    with torch.no_grad():
+        logp = torch.log_softmax(lm(ids.to(dev), attention_mask=mask.to(dev)).logits, dim=-1)
+    out = []
+    for b, s in enumerate(seqs):
+        n = len(s) - len(tgt)  # position of the first target token
+        out.append(-sum(logp[b, n - 1 + j, t].item() for j, t in enumerate(tgt)) / np.log(2))
+    return np.array(out)
+
+def sample_memory(context_words, lam, rng, D=20):
+    """Keep each of the last D words with probability exp(-d/lam), d = distance to target.
+
+    rng is passed by the caller (e.g. np.random.default_rng(story)) so that each
+    story can be recomputed on its own with the same draws.
+    """
+    ctx = context_words[-D:]
+    d = np.arange(len(ctx), 0, -1)
+    keep = rng.random(len(ctx)) < np.exp(-d / lam)
+    return [w for w, k in zip(ctx, keep) if k]
+
+def full_surprisal(context_words, target, W=200):
+    return surprisal_batch([context_words[-W:]], target)[0]
+
+def lossy_surprisal(context_words, target, lam, rng, S=20, D=20):
+    return surprisal_batch([sample_memory(context_words, lam, rng, D) for _ in range(S)],
+                           target).mean()
+\end{Verbatim}
+\subsection*{src/run\_notebook.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Execute an exercise notebook, export it to html/<name>.html and open it in the browser.
+
+Usage: python src/run_notebook.py exercise1
+"""
+import subprocess
+import sys
+import webbrowser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+EXERCISES = ("exercise1", "exercise2", "exercise3", "exercise4", "exerciseA")
+
+
+def execute(name):
+    subprocess.run(
+        ["jupyter", "nbconvert", "--to", "html", "--execute", "--ExecutePreprocessor.timeout=-1", f"{name}.ipynb", "--output-dir", "html"],
+        cwd=ROOT,
+        check=True,
+    )
+    return ROOT / "html" / f"{name}.html"
+
+
+def main():
+    name = sys.argv[1]
+    if name == "all":
+        for exercise in EXERCISES:
+            print(f"Running {exercise}", flush=True)
+            print(execute(exercise), flush=True)
+    else:
+        html = execute(name)
+        print(f"opening html/{html.name}")
+        webbrowser.open(html.as_uri())
+
+
+if __name__ == "__main__":
+    main()
+\end{Verbatim}
+\subsection*{src/samples\_compute.py}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\scriptsize]
+"""Exercise A(a): lossy surprisal of single memory samples on 200 Natural Stories words, into results/samples_ns.csv.
+
+The 200 words are drawn with a fixed seed among the words with at least 20 preceding words in
+their story (zone > 20), so that every word has a full memory window of D = 20 words.
+For each word, lambda and S, S memory states are drawn independently and the surprisal of each is
+written, one row per sample, so that the standard error can be computed for each S.
+Each word has its own random generator, seeded with (story, zone). An existing output file is overwritten.
+"""
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import get_data
+from features import ns_words
+from lossy_compute import write
+from predictors import sample_memory, surprisal_batch
+
+ROOT = Path(__file__).resolve().parents[1]
+N_WORDS = 200
+LAMBDAS = [2, 8]
+SIZES = [10, 50, 200]
+
+
+def main():
+    dest = ROOT / "results" / "samples_ns.csv"
+    get_data.main()
+    rt = pd.read_csv(get_data.DATA / "processed_RTs.tsv", sep="\t", usecols=["item", "zone", "word"])
+    words = ns_words(rt)
+    text = words.groupby("story").word.agg(list)
+    assert all(words.zone == words.groupby("story").cumcount() + 1), "zones are not 1, 2, 3, ... in each story"
+    targets = words[words.zone > 20].sample(N_WORDS, random_state=0).sort_values(["story", "zone"])
+
+    start = time.perf_counter()
+    rows = []
+    for k, (story, zone, word) in enumerate(targets.itertuples(index=False), 1):
+        context = text[story][:zone - 1]
+        rng = np.random.default_rng([story, zone])
+        for lam in LAMBDAS:
+            for S in SIZES:
+                surp = surprisal_batch([sample_memory(context, lam, rng) for _ in range(S)], word)
+                rows += [(story, zone, word, lam, S, s) for s in surp]
+        if k % 20 == 0:
+            print(f"{k} words, {time.perf_counter() - start:.0f} s")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    write(pd.DataFrame(rows, columns=["story", "zone", "word", "lam", "S", "surprisal"]), dest)
+    print(f"done  {dest.name}: {k} words, {time.perf_counter() - start:.0f} s")
+
+
+if __name__ == "__main__":
+    main()
+\end{Verbatim}

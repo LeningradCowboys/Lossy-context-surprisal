@@ -10,16 +10,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
-    name = sys.argv[1]
+EXERCISES = ("exercise1", "exercise2", "exercise3", "exercise4", "exerciseA")
+
+
+def execute(name):
     subprocess.run(
-        ["jupyter", "nbconvert", "--to", "html", "--execute", f"{name}.ipynb", "--output-dir", "html"],
+        ["jupyter", "nbconvert", "--to", "html", "--execute", "--ExecutePreprocessor.timeout=-1", f"{name}.ipynb", "--output-dir", "html"],
         cwd=ROOT,
         check=True,
     )
-    html = ROOT / "html" / f"{name}.html"
-    print(f"opening html/{html.name}")
-    webbrowser.open(html.as_uri())
+    return ROOT / "html" / f"{name}.html"
+
+
+def main():
+    name = sys.argv[1]
+    if name == "all":
+        for exercise in EXERCISES:
+            print(f"Running {exercise}", flush=True)
+            print(execute(exercise), flush=True)
+    else:
+        html = execute(name)
+        print(f"opening html/{html.name}")
+        webbrowser.open(html.as_uri())
 
 
 if __name__ == "__main__":
